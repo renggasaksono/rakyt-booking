@@ -86,3 +86,6 @@ Source of UI wording: [design mockup](../design/README.md).
 | cloud package | — | `rakyt/cloud` (`packages/cloud` until launch): rakyt.id-only code — the marketing landing, later billing and plan entitlements (ADR-0043). |
 | install mode | — | `RAKYT_MODE`: `single` = one seller per install (self-hosted; sign-up closes once the seller exists, no admin area), `multi` = the platform (rakyt.id). F-018. |
 | self-hosted install | — | A copy of core run by an operator on their own server, set up with `php artisan rakyt:install` ([self-hosting guide](../self-hosting.md)). |
+| heartbeat | — | A "last ran at" timestamp the scheduler, the queue worker and the daily backup write; the health endpoint `/up` reports `degraded` (503) when one is stale (F-009 B3/B7, ADR-0044). |
+| health endpoint | — | `GET /up`: `ok` / `degraded` per check (database, cache, scheduler, queue, backup), polled by the uptime monitor (F-009 B6). |
+| staff-assisted recovery | pemulihan akun | `php artisan account:recover`: Rakyt staff move a seller who lost their email to a new verified one, after the identity checks in [account-recovery.md](../operations/account-recovery.md) (F-009 B11c). |

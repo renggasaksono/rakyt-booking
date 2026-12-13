@@ -5,8 +5,8 @@ status: in-progress
 priority: P0
 roadmap: mvp-weeks-2-6
 mockups: []
-decisions: ["0002", "0003", "0004", "0006", "0007", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0020", "0021"]
-updated: 2026-10-19
+decisions: ["0002", "0003", "0004", "0006", "0007", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0020", "0021", "0044"]
+updated: 2026-12-13
 ---
 
 # F-009 · Tenancy, security & operations baseline
@@ -119,22 +119,36 @@ Media rules follow ADR-0015 (accepted); if it changes limits or formats, ADR-001
 Operations follow ADR-0016.
 
 - [ ] **B1 (ops)** An unhandled exception in production appears in the error tracker within 5 minutes with environment, release and request ID, with PII scrubbing on (no request bodies, cookies or phone numbers), and triggers an alert to the configured channel (Q4).
+  *Code built 2026-12-13 (ADR-0044):* Sentry SDK, off without `SENTRY_LARAVEL_DSN`; fixed privacy settings and `App\Operations\SentryScrubber` (bodies, cookies, unsafe headers dropped; URLs, `cari`, messages, exceptions, breadcrumbs redacted; `request_id` tag) — `SentryScrubberTest`. Ticks after the production check in [setup-checklist.md §1](../operations/setup-checklist.md).
 - [ ] **B2 (ops)** An external uptime monitor checks the health endpoint and one public seller page every ≤ 5 minutes; two consecutive failures trigger an alert. Verified by taking the app down on staging.
+  *Ops:* [setup-checklist.md §2](../operations/setup-checklist.md).
 - [ ] **B3 (auto + ops) Scheduler heartbeat:** the scheduler writes a heartbeat every minute; the health endpoint returns 503 when the heartbeat is older than 5 minutes. Given the scheduler is stopped, then an alert fires within 10 minutes (verified once on staging). Same for the queue worker if any P0 feature uses queued jobs.
-- [ ] **B4 (auto)** Scheduled tasks that release holds or close departures run with "one server" and "without overlapping" protection and are idempotent: running the same task twice, or two instances at once, produces the same end state and one audit event per change.
-- [ ] **B5 (auto)** Booking correctness does not depend on the scheduler: with the scheduler stopped, a booking on a departure past its booking deadline is still rejected server-side (F-005 rule), and capacity is still enforced inside the booking transaction (ADR-0006).
+  *Auto half built 2026-12-13:* scheduler heartbeat every minute, queue heartbeat via `QueueHeartbeat`, `/up` → 503 after 5 minutes — `HealthEndpointTest`. Ticks after the staging check in [setup-checklist.md §2](../operations/setup-checklist.md).
+- [x] **B4 (auto)** Scheduled tasks that release holds or close departures run with "one server" and "without overlapping" protection and are idempotent: running the same task twice, or two instances at once, produces the same end state and one audit event per change.
+  *Covered 2026-12-13:* both jobs are scheduled `onOneServer()` + `withoutOverlapping()` and idempotent with one audit event per change — `ReleaseExpiredHoldsTest::test_ac_24_*`, `DeadlineAndBookabilityTest::test_ac_37_*` (F-005, F-003).
+- [x] **B5 (auto)** Booking correctness does not depend on the scheduler: with the scheduler stopped, a booking on a departure past its booking deadline is still rejected server-side (F-005 rule), and capacity is still enforced inside the booking transaction (ADR-0006).
+  *Covered 2026-12-13:* `CreateBookingTest::test_ac_15_the_deadline_is_exact_to_the_second_without_the_scheduler` (rejected while the departure is still `open`), `test_ac_14_*` (capacity in the booking transaction), `test_ac_26_*` (expired holds released inline before counting seats).
 - [ ] **B6 (ops)** The health endpoint reports only `ok` / `degraded` per check (DB, cache, scheduler, queue) — no versions, hostnames or error details.
+  *Built 2026-12-13:* `/up` (`HealthController`, `HealthReport`); `HealthEndpointTest` asserts the exact body and that no version, host or detail leaks. Ticks after the production `curl` check.
 - [ ] **B7 (ops) Backups:** a full, consistent DB backup runs daily (target 02:00 WIB) to S3-compatible storage at a **different provider or account** from the app server, encrypted at rest, with the retention set in Q3. A failed backup, or no successful backup for 26 hours, raises an alert.
+  *Code built 2026-12-13 (ADR-0044):* `spatie/laravel-backup`, DB only, `backups` S3 disk, archive encryption, 14 daily + 8 weekly, 02:00 WIB, failure mail, `backup` health check after 26 h — `BackupScheduleTest`, `HealthEndpointTest`. A local backup → restore round trip was checked by hand 2026-12-13. Ticks after [setup-checklist.md §3](../operations/setup-checklist.md).
 - [ ] **B8 (ops) Restore rehearsal:** following only the written runbook in `docs/operations/restore.md`, someone restores the latest backup into a fresh database, points a staging app at it, signs in as a test seller and opens a known booking and its payment evidence. Time taken and backup age are recorded. Done once before the Pilot-go gate and again in week 6.
+  *Runbook written 2026-12-13:* [restore.md](../operations/restore.md); rehearsal log there.
 - [ ] **B9 (ops)** Media bucket protection is in place per Q3 (versioning or a scheduled copy) and covered by the runbook.
+  *Ops:* [setup-checklist.md §4](../operations/setup-checklist.md), restore steps in [restore.md § Media](../operations/restore.md#media).
 - [ ] **B10 (ops) Staff-assisted recovery runbook** `docs/operations/account-recovery.md` exists for sellers who lost access to their email. It states the accepted proof of identity (Q5), who may perform recovery, and that recovery runs only through the artisan command in B11c.
-- [ ] **B11 (auto) Self-serve password reset (ADR-0012, ADR-0018):** Given a seller requests a reset, then a single-use reset link is emailed that expires within 60 minutes. Requesting a new link invalidates the old one, and a used or expired link shows "Link sudah tidak berlaku. Minta link baru." After a successful reset:
+  *Runbook written 2026-12-13:* [account-recovery.md](../operations/account-recovery.md) (Q5's three checks, founder only, command only). Ticks when Rengga confirms it.
+- [x] **B11 (auto) Self-serve password reset (ADR-0012, ADR-0018):** Given a seller requests a reset, then a single-use reset link is emailed that expires within 60 minutes. Requesting a new link invalidates the old one, and a used or expired link shows "Link sudah tidak berlaku. Minta link baru." After a successful reset:
+  *Covered:* `PasswordResetTest` (`test_ac_a8_*`, `test_ac_a9_*`, F-001) and `PaymentInstructionBlockTest::test_ac_25_*`/`test_ac_26_*` (F-006).
   - (a) every other session of that user is revoked; the session that completed the reset stays signed in;
   - (b) changes to payment instructions are blocked for 24 hours. The server rejects them and the UI shows "Demi keamanan, rekening baru bisa diubah {tanggal, jam}.";
   - (c) an `auth.password_reset` audit event is written.
-- [ ] **B11b (auto)** Given a signed-in seller changes their password, then other sessions are revoked and `auth.password_changed` is audited. The 24-hour payment-instruction block applies only to resets and email changes, not to a normal password change by a signed-in seller who knows the current password.
-- [ ] **B11c (auto) Staff-assisted recovery:** Given Rakyt staff run the recovery artisan command (never ad-hoc SQL) to set a new verified email for the account, then all sessions are revoked, a reset link goes to the new email, payment-instruction changes are blocked for 24 hours, and `auth.account_recovered` is audited with actor `rakyt_staff:<name>`.
-- [ ] **B12 (auto) Email change:** Given a signed-in seller changes their sign-in email (current password required), then the change takes effect at once and the new address must be verified again; the old address is told about the change, other sessions are revoked, `auth.email_changed` is audited with the old and new email, and payment-instruction changes are blocked for 24 hours. *(Reworded 2026-10-19 per F-001 Q15, decided by Rengga: at once instead of after verifying the new address. Built in F-001 A11 except the 24-hour block — F-001 Q16, a pre-pilot gate.)*
+- [x] **B11b (auto)** Given a signed-in seller changes their password, then other sessions are revoked and `auth.password_changed` is audited. The 24-hour payment-instruction block applies only to resets and email changes, not to a normal password change by a signed-in seller who knows the current password.
+  *Covered:* `AccountSettingsTest` (`test_ac_a12_*`, F-001) and `PaymentInstructionBlockTest::test_ac_26_an_ordinary_password_change_does_not_lock`.
+- [x] **B11c (auto) Staff-assisted recovery:** Given Rakyt staff run the recovery artisan command (never ad-hoc SQL) to set a new verified email for the account, then all sessions are revoked, a reset link goes to the new email, payment-instruction changes are blocked for 24 hours, and `auth.account_recovered` is audited with actor `rakyt_staff:<name>`.
+  *Built 2026-12-13:* `php artisan account:recover <email> <new-email> --staff=<name>` (`App\Security\Console\RecoverAccountCommand`), covered by `StaffAccountRecoveryTest`.
+- [x] **B12 (auto) Email change:** Given a signed-in seller changes their sign-in email (current password required), then the change takes effect at once and the new address must be verified again; the old address is told about the change, other sessions are revoked, `auth.email_changed` is audited with the old and new email, and payment-instruction changes are blocked for 24 hours. *(Reworded 2026-10-19 per F-001 Q15, decided by Rengga: at once instead of after verifying the new address. Built in F-001 A11 except the 24-hour block — F-001 Q16, a pre-pilot gate.)*
+  *Covered:* `AccountSettingsTest` (`test_ac_a11_*`, F-001) and `PaymentInstructionBlockTest::test_ac_25_an_email_change_also_locks` (F-006, closes F-001 Q16).
 
 *Note (2026-10-27, from F-013):* when setting up the web server (access logs) and the error tracker (B1), scrub the `cari` query parameter as well — seller and admin search terms carry customer names and phone numbers, and the app's own log redaction (A24) does not reach those logs.
 
@@ -346,3 +360,4 @@ Q2–Q5 have recommended defaults (most are captured in ADR-0016 and ADR-0018). 
 - 2026-10-19 — B12 reworded after F-001 Q15 (Rengga): the email change takes effect at once; the 24-hour payment-instruction block stays required (F-001 Q16)
 - 2026-10-19 — F-002 build: A5 done (public 404s from the slug context). Non-UTF-8 paths are now a 404 app-wide (ADR-0025 §2); the 429 page links home too
 - 2026-10-19 — F-005 built: R1 and R20 done; A5 booking case, A10 for `booking.created` / `booking.hold_expired` and A11 for the hold-expiry job covered by F-005 tests; R17 not triggered (no queued job)
+- 2026-12-13 — slice B code built (`feat/F-009-ops-baseline`, ADR-0044 proposed): `/up` health endpoint with scheduler/queue/backup heartbeats, Sentry with scrubbing, in-app daily backups (`spatie/laravel-backup`), `account:recover`; runbooks in `docs/operations/`. B4, B5, B11, B11b, B11c, B12 ticked; B1–B3, B6–B10 wait on the server checks in `docs/operations/setup-checklist.md` and the restore rehearsal
