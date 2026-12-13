@@ -94,6 +94,9 @@ checkout made before the rename may still show `Pages/`: fix it once with `mv re
   every event passes `App\Operations\SentryScrubber` — keep `config/sentry.php` trimmed (every `env()` read in config
   must be in `.env.example`). Backups (`spatie/laravel-backup`) run only with `BACKUP_ENABLED=true`. Staff recover a
   seller's account only with `php artisan account:recover` (never SQL); runbooks in `docs/operations/`.
+- CI (and every fresh install) runs on a copy of `.env.example`, where a key left empty (`FOO=`) makes `env('FOO', 'default')`
+  return `""`, not the default — your local `.env` usually lacks new keys, so this passes locally and fails in CI. Use
+  `env('FOO') ?: 'default'` (or `?: null`) for optional values; `EnvExampleBootTest` boots the app with both example files.
 - Never-flashed fields (passwords, tokens) live in `App\Security\SensitiveInput::FIELDS`.
 - All UI copy lives in `lang/id/*.php` (Vue pages get it as props); never hard-code Bahasa strings in views.
 - Audited actions go through `App\Audit\AuditLog`, inside the same `DB::transaction` as the change. A seller-level event must resolve an organization (it throws otherwise). A **platform-level** admin event (the admin is a member of no organization, F-010) is the only exception: add the case to `AuditAction::isPlatformLevel()`; `AuditLog` then stores it with a null `organization_id`, allowed because `AuditEvent implements OrganizationOptional` (and `audit_events.organization_id` is nullable). Never make a seller model `OrganizationOptional`.
