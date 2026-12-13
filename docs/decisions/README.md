@@ -52,3 +52,4 @@ Architecture & product decision records. Short, append-only, numbered.
 | [0040](0040-seller-suspension-enforcement.md) | Seller suspension — where it is enforced, and what stays reachable | accepted | 2026-10-27 |
 | [0041](0041-admin-booking-search.md) | Admin booking search — one search box, a joined cross-organization list, indexes, phone only on the detail | accepted | 2026-10-27 |
 | [0042](0042-admin-overview-counts.md) | Admin overview — live grouped counts, a trips status index, published trips open the sellers that publish one | accepted | 2026-10-28 |
+| [0043](0043-open-core-edition.md) | Open-core edition — AGPL core, private cloud package, single/multi install mode | proposed | 2026-12-13 |

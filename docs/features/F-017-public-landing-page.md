@@ -6,7 +6,7 @@ priority: P0
 roadmap: mvp-pilot-prep
 mockups: [landing-sogan-cerah]
 decisions: ["0007", "0008", "0019", "0024", "0033", "0034"]
-updated: 2026-10-23
+updated: 2026-12-13
 ---
 
 # F-017 · Public landing page
@@ -218,3 +218,7 @@ corners (ADR-0008) and never renders tenant data.
   in Register/Onboarding controllers, shared only on funnel routes. Q1, Q2, Q5, Q7 decided (recommended defaults).
   AC-1…AC-13, AC-15…AC-22 covered by PHPUnit + Vitest; status `in-progress` pending AC-14 (device review), AC-23
   (`/privasi` legal copy) and Lighthouse — pre-pilot manual items. ADR-0033 + ADR-0034 accepted.
+- 2026-12-13 — Moved to the cloud package (F-018, ADR-0043): `Rakyt\Cloud\Http\LandingController` (bound over core's
+  `HomeController`), `packages/cloud/resources/js/pages/Cloud/Home.vue` and its marketing components,
+  `packages/cloud/lang/id/landing.php`, tests in `packages/cloud/tests`. Behaviour unchanged. The funnel analytics
+  (GA4, `analytics_event` flashes) stays in core: `tests/Feature/Analytics/FunnelAnalyticsTest.php`.

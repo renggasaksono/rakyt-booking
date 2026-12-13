@@ -3,7 +3,7 @@
 What is in scope **now**, **next** and **later**. Agents only build items under **Now**.
 Dated plans live alongside this file; this page is the summary that must always be current.
 
-_Last updated: 2026-10-27_
+_Last updated: 2026-12-13_
 
 ## Now — MVP build (P0)
 
@@ -23,6 +23,7 @@ Plan: [`2026-q4-mvp.md`](2026-q4-mvp.md)
 | [F-008](../features/F-008-whatsapp-handoff.md) WhatsApp handoff | done — built 2026-10-21 (sections A+B): `App\WhatsApp\WhatsAppLink`, `lang/id/whatsapp.php` template home, "Tanya via WhatsApp" on the trip page; `date_request` handoff + AC-B9a shipped with F-004 (2026-10-22); all 24 ACs covered — AC-A11/AC-B12 real-device review passed (Rengga 2026-10-22) |
 | [F-016](../features/F-016-booking-confirmation-retrieval.md) Booking confirmation — copy link & print proof | done — merged to `main`; AC-1…AC-10, AC-12…AC-15 covered by tests (customer "Salin tautan pesanan" + browser-native "Simpan bukti pesanan" print snapshot + `urls.self`; retrieval, content and WhatsApp CTA are regressions); AC-11/AC-16 device review passed (Rengga 2026-10-23, paid + awaiting-payment states); token revoke/regenerate deferred to P1 (Q1) |
 | Internal admin panel — [F-010](../features/F-010-admin-access-control.md) access control, [F-011](../features/F-011-admin-overview-dashboard.md) overview, [F-012](../features/F-012-admin-seller-directory.md) seller directory, [F-013](../features/F-013-admin-booking-search.md) booking search, [F-014](../features/F-014-seller-suspension.md) suspension, [F-015](../features/F-015-admin-audit-log.md) admin audit log | F-010 done (`feat/F-010-admin-access-control`, PR #29): protected `/admin`, platform-admin flag + required TOTP 2FA, server-side gate, admin shell; seller routes refuse the admin (`fix/F-010-admin-seller-routes`, 2026-10-27); F-015 done (`feat/F-015-admin-audit-log`, PR #41, 2026-10-26): read-only `/admin/audit` filterable by organization / actor / action, `audit_events.reason`, shared redaction, related-event queries for F-012/F-013, AC-1…AC-6 covered by tests, ADR-0038 accepted (2026-10-26); F-012 done (`feat/F-012-admin-seller-directory`, 2026-10-27): `/admin/penjual` searchable / status-filtered directory and read-only organization detail (members, last activity = owner's last sign-in, trips, departures with F-007's seat counts, recent bookings with signed evidence links, audit events), `organizations.status` + `users.last_login_at`, audit view's organization filter now a searchable picker, AC-1…AC-8 covered by tests (AC-8 device review pending), ADR-0039 proposed; F-014 done (`feat/F-014-seller-suspension`, 2026-10-27): admin suspend / reactivate with confirmation + required reason on the detail page's "Akun" section, audited in the same transaction (`organization.suspended` / `.reactivated`), idempotent; suspended → link shows a neutral "tidak tersedia" page (200), new bookings refused under the organization lock (concurrency-tested), evidence uploads refused, seller signed out on the next request and refused at "Masuk"; holds still expire, no data changes, no notifications; AC-1…AC-9 covered by tests, payment instructions hidden while suspended (Q1 decided), ADR-0040 accepted (2026-10-27); F-013 done (`feat/F-013-admin-booking-search`, 2026-10-27): `/admin/pesanan` cross-seller booking search (exact reference, whole phone → E.164, customer / seller name or slug) with status, seller and departure-date filters in the URL, paginated; read-only `/admin/pesanan/{id}` detail with seller (+ suspended status, link to F-012), customer incl. phone (detail only), departure seats from `SeatBreakdown`, amounts, payment record + evidence via F-012's signed route, hold expiry and audit history; four indexes for the cross-organization reads; AC-1…AC-7 covered by tests (AC-7 device review pending), ADR-0041 proposed; F-011 done (`feat/F-011-admin-overview-dashboard`, 2026-10-28): `/admin` overview with five live counts (sellers with suspended apart from active, published trips, total / `awaiting_payment` / `needs_review` bookings), one grouped query per table, each count linking to its F-012 / F-013 filtered list (published trips → new `trip=published` directory filter), `trips (status)` index, AC-1…AC-6 covered by tests (AC-6 device review pending), ADR-0042 accepted (2026-10-28); ADR-0011 accepted — admin panel complete, next F-009 slice B |
+| [F-018](../features/F-018-self-hosted-edition.md) Self-hosted edition (open core) — prepare now, publish after the pilot ([ADR-0043](../decisions/0043-open-core-edition.md)) | in-progress — slice A (install mode `single`/`multi`, brand + public host from config, landing moved to `packages/cloud`, guard tests, core-only CI job) and slice B (`rakyt:install`, Docker, [self-hosting guide](../self-hosting.md)) built 2026-12-13; B4 Docker smoke manual; slice C (public launch) waits for Pilot-go + F-009 slice C |
 | [F-017](../features/F-017-public-landing-page.md) Public landing page | in-progress — merged (PR #28); drives open self-serve sign-up (every CTA → `/daftar`, no waitlist), "Sogan Cerah" mockup adapted to app tokens + square corners, testimonials dropped; interactive hero demo + FAQ accordion (`resources/js/lib` + Vitest); GA4 sign-up-funnel analytics, config-gated, Consent Mode v2 default-denied + opt-in; AC-1…AC-13, AC-15…AC-22 covered by PHPUnit + Vitest; AC-14 device review, AC-23 `/privasi` legal copy and Lighthouse are pre-pilot manual items; ADR-0033 + ADR-0034 accepted |
 
 Everything above that says "merged" is on `main`. Next build order: F-009 slice B (ops baseline) — the admin panel is complete (F-015 PR #41, F-012 PR #43,
@@ -44,6 +45,14 @@ When a decision is made: tick it in its source, record it (ADR or spec changelog
 |---|---|---|---|
 | Seller side nav on ink with the "Rakyt \| Booking" mark; "Booking" kicker in gold-soft `#D9AE5C` on ink (Sogan fails at 2.1 : 1); solid 2f seat-bar colours | Accept — built and merged (PR #34, #35) | [ADR-0036](../decisions/0036-ink-ground-side-nav-and-seat-bar-colours.md) · [F-007](../features/F-007-seller-dashboard-and-bookings.md) | Pre-pilot (visual sign-off) |
 | "Sogan Cerah" landing reskin — keep scoped to the landing, or adopt the brighter palette product-wide (supersede ADR-0008)? | Keep scoped (`.cerah`) for now; measure `#a65f2c` contrast before any product-wide move | [ADR-0035](../decisions/0035-sogan-cerah-landing-reskin.md) · [F-017](../features/F-017-public-landing-page.md) | Pre-pilot (visual sign-off) |
+
+### Open-core edition (F-018)
+
+| Decision | Recommended | Source | Needed by |
+|---|---|---|---|
+| Open-core split, single/multi install mode, CLA (licence decided: AGPL-3.0-only, 2026-12-13) | Accept ADR-0043: one codebase, AGPL-3.0 core + CLA, private `rakyt/cloud` package, trademark kept | [ADR-0043](../decisions/0043-open-core-edition.md) · [F-018](../features/F-018-self-hosted-edition.md) | Before slice C (public launch) |
+| Neutral logo for the open edition | Replace the Rakyt monogram in core before launch | [F-018 open questions](../features/F-018-self-hosted-edition.md#open-questions) | Before slice C |
+| rakyt.id production env | Set `RAKYT_PUBLIC_HOST=rakyt.id` (the default now follows `APP_URL`) and keep `RAKYT_MODE` unset or `multi` | [F-018 Data & rules](../features/F-018-self-hosted-edition.md#data--rules) | Next deploy |
 
 ### Week 1 — choices outside the specs
 
@@ -104,6 +113,9 @@ Recurring departure templates · CSV export · automated notifications/reminders
 promo codes, add-ons, packages · staff accounts & permissions · seller-owned payment-provider integrations ·
 custom domains & branding removal on paid plans · subscription billing · booking access-token revoke / regenerate
 (seller-owned, F-016 Q1) · admin system-health view (failed jobs, recent errors; link to hosting/error-tracking tools until then).
+
+Open-core public launch (F-018 slice C): private `rakyt-cloud` repository, public repository with fresh history,
+licence, CLA, `SECURITY.md`, `TRADEMARK.md`, `v0.1.0` — after the Pilot-go gate and F-009 slice C.
 
 Promote an item only with pilot evidence; give it an F-number when it moves to **Now**.
 
