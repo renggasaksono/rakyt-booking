@@ -1,12 +1,15 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | Admin panel copy (F-010, ADR-0011). Internal panel, but per ADR-0007 the UI
 | language stays Bahasa Indonesia.
 */
 
 return [
-    'brand' => 'Rakyt Admin',
+    'brand' => $brand.' Admin',
 
     'nav' => [
         'menu' => 'Menu admin',
@@ -92,7 +95,7 @@ return [
             'user' => 'Penjual',
             'customer' => 'Pelanggan',
             'system' => 'Sistem',
-            'rakyt_staff' => 'Staf Rakyt',
+            'rakyt_staff' => 'Staf '.$brand,
             'platform_admin' => 'Admin platform',
         ],
 
@@ -162,7 +165,7 @@ return [
     'sellers' => [
         'title' => 'Penjual',
         'heading' => 'Penjual',
-        'intro' => 'Semua organisasi penjual di Rakyt. Cari untuk membantu onboarding atau menelusuri masalah.',
+        'intro' => 'Semua organisasi penjual di '.$brand.'. Cari untuk membantu onboarding atau menelusuri masalah.',
 
         'filters' => [
             'title' => 'Cari penjual',

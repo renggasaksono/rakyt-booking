@@ -101,9 +101,7 @@ class NavigationTest extends TestCase
         // The ink side nav carries the same "Rakyt | Booking" lockup as the landing nav.
         $this->assertMatchesRegularExpression('/<aside class="[^"]*\bbg-ink\b/', $layout);
         $this->assertMatchesRegularExpression('/<ProductMark[^>]*:suffix="seller\?\.brand_suffix"[^>]*tone="reverse"/s', $layout);
-        $this->assertStringContainsString('<ProductMark', file_get_contents(resource_path('js/components/marketing/MarketingNav.vue')));
         $this->assertSame(['Rakyt', 'Booking'], [__('trips.nav.brand'), __('trips.nav.brand_suffix')]);
-        $this->assertSame(__('landing.nav.brand_suffix'), __('trips.nav.brand_suffix'));
         $this->assertMatchesRegularExpression('/v-if="item\.external"[^>]*target="_blank"[^>]*rel="noopener"/s', $layout);
         // AC-3: the four phone items are at least 44 px tall.
         $this->assertStringContainsString('phoneNav', $layout);

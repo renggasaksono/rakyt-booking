@@ -5,6 +5,9 @@ use App\Admin\Console\RevokePlatformAdminCommand;
 use App\Admin\Middleware\EnsureNotPlatformAdmin;
 use App\Admin\Middleware\EnsurePendingPlatformAdmin;
 use App\Admin\Middleware\EnsurePlatformAdmin;
+use App\Edition\Console\InstallCommand;
+use App\Edition\Middleware\EnsureSignupOpen;
+use App\Edition\Middleware\RequireInstallMode;
 use App\Http\Middleware\EnsureOnboardingFinished;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\PublicPages\Middleware\ResolvePublicOrganization;
@@ -16,6 +19,7 @@ use App\Security\SensitiveInput;
 use App\Security\ThrottledResponse;
 use App\Tenancy\Middleware\EnsureCurrentOrganization;
 use App\Tenancy\Middleware\ResolveCurrentOrganization;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -38,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // F-010: platform-admin grant/revoke (constructor-injected services).
         GrantPlatformAdminCommand::class,
         RevokePlatformAdminCommand::class,
+        // F-018: first run of a self-hosted install.
+        InstallCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
@@ -78,6 +84,13 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: EnsureNotPlatformAdmin::class,
         );
 
+        // A route a single install does not offer answers 404 before `auth`
+        // can redirect a guest to sign-in (F-018 A4).
+        $middleware->prependToPriorityList(
+            before: AuthenticatesRequests::class,
+            prepend: RequireInstallMode::class,
+        );
+
         $middleware->alias([
             'no-referrer' => NoReferrer::class,
             'organization' => EnsureCurrentOrganization::class,
@@ -87,6 +100,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform-admin' => EnsurePlatformAdmin::class,
             'platform-admin.pending' => EnsurePendingPlatformAdmin::class,
             'not-platform-admin' => EnsureNotPlatformAdmin::class,
+            // F-018, ADR-0043: install mode (single seller vs platform).
+            'install-mode' => RequireInstallMode::class,
+            'signup-open' => EnsureSignupOpen::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

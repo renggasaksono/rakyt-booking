@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "918f90758564c625573e59de59c44928",
+    "content-hash": "30a165446a24c04c0915b8d71fa66c6c",
     "packages": [
         {
             "name": "brick/math",
@@ -3462,6 +3462,44 @@
                 "source": "https://github.com/bobthecow/psysh/tree/v0.12.24"
             },
             "time": "2026-06-29T15:41:09+00:00"
+        },
+        {
+            "name": "rakyt/cloud",
+            "version": "0.1.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/cloud",
+                "reference": "6814ee47cbe2a7a82fc2c1415ace6bfef9362102"
+            },
+            "require": {
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Rakyt\\Cloud\\CloudServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Rakyt\\Cloud\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Rakyt\\Cloud\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "rakyt.id-only parts of Rakyt Booking: the marketing landing, and later billing and plan entitlements (ADR-0043).",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "ramsey/collection",

@@ -8,6 +8,23 @@
 return [
 
     /*
+    | Install mode (F-018, ADR-0043). `multi`: the platform — open sign-up,
+    | many sellers, the admin area (rakyt.id). `single`: a self-hosted install
+    | for one seller — sign-up closes once the seller exists, `/` is their
+    | public page, no admin area. Defaults to `multi` so a deployment that does
+    | not set it keeps today's behaviour; `.env.example` ships `single`.
+    */
+    'mode' => env('RAKYT_MODE', 'multi'),
+
+    /*
+    | The brand shown in UI copy, emails and page titles (F-018 A6). The
+    | lang/id files read it; never write the brand as a literal there.
+    */
+    'brand' => [
+        'name' => env('RAKYT_BRAND_NAME', 'Rakyt'),
+    ],
+
+    /*
     | Code that may query seller data without the organization scope (F-009
     | A8): Eloquent bypasses (acrossOrganizations, withoutGlobalScope) and raw
     | query builder calls (DB::table, DB::select, …). Only reviewed system jobs
@@ -100,9 +117,9 @@ return [
         'up', 'build',
     ],
 
-    // Public host shown in booking links (rakyt.id/<slug>). Override locally
-    // (e.g. RAKYT_PUBLIC_HOST=rakyt-booking.test) so copied links open in dev.
-    'public_host' => env('RAKYT_PUBLIC_HOST', 'rakyt.id'),
+    // Public host shown in booking links (<host>/<slug>). Defaults to APP_URL's
+    // host (F-018 A7); rakyt.id sets RAKYT_PUBLIC_HOST=rakyt.id explicitly.
+    'public_host' => env('RAKYT_PUBLIC_HOST', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
 
     // Scheme for those links. Production serves over HTTPS; local plain-HTTP
     // dev sets RAKYT_PUBLIC_SCHEME=http so copied links don't hit a TLS error.

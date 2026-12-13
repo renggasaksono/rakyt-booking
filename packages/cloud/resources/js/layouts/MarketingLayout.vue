@@ -1,7 +1,7 @@
 <script setup>
-import MarketingNav from '../components/marketing/MarketingNav.vue';
-import MarketingFooter from '../components/marketing/MarketingFooter.vue';
-import ConsentPrompt from '../components/marketing/ConsentPrompt.vue';
+import MarketingNav from '../components/MarketingNav.vue';
+import MarketingFooter from '../components/MarketingFooter.vue';
+import ConsentPrompt from '../components/ConsentPrompt.vue';
 
 /**
  * Shell for the public marketing pages (F-017): sticky nav, the page content in

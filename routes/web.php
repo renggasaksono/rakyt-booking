@@ -33,8 +33,9 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-// Public marketing landing page (F-017). Not a `/<slug>` fallback — it resolves
-// no tenant; head tags are server-rendered for link previews (ADR-0024).
+// `/` (F-018 A3, A5): core redirects by install mode; on rakyt.id the cloud
+// package rebinds HomeController to the marketing landing (F-017, ADR-0043).
+// Not a `/<slug>` fallback — it resolves no tenant.
 Route::get('/', HomeController::class)->name('home');
 
 /*
@@ -49,8 +50,9 @@ Route::get('/privasi', [LegalController::class, 'privacy'])->name('legal.privacy
 | Seller account (F-001 section A, ADR-0012).
 */
 Route::middleware('guest')->group(function () {
-    Route::get('/daftar', [RegisterController::class, 'create'])->name('register');
-    Route::post('/daftar', [RegisterController::class, 'store'])->middleware('throttle:signup');
+    // A single install closes sign-up once its seller exists (F-018 A2).
+    Route::get('/daftar', [RegisterController::class, 'create'])->middleware('signup-open')->name('register');
+    Route::post('/daftar', [RegisterController::class, 'store'])->middleware(['signup-open', 'throttle:signup']);
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->middleware('throttle:seller-login');
     Route::get('/lupa-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
@@ -105,8 +107,10 @@ Route::middleware(['auth', 'not-platform-admin'])->group(function () {
 | The TOTP challenge sits behind `platform-admin.pending` (admin, not yet
 | challenged); everything else behind `platform-admin` (admin, past TOTP, inside
 | the shorter admin session window).
+|
+| Only on a multi-seller install: a single install answers 404 (F-018 A4).
 */
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('install-mode:multi')->group(function () {
     Route::middleware(['auth', 'platform-admin.pending'])->group(function () {
         Route::get('/dua-faktor', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
         Route::post('/dua-faktor', [TwoFactorChallengeController::class, 'store'])

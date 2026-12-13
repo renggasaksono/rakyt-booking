@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { createAutoplay, formatCountdown, remainingHold } from '../../lib/landingDemo.js';
+import { createAutoplay, formatCountdown, remainingHold } from '../lib/landingDemo.js';
 
 /**
  * Interactive 3-step product demo (F-017 AC-16, AC-17): "Lihat trip → Pesan →

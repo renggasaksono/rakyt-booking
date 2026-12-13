@@ -12,7 +12,8 @@ class SecurityHeadersTest extends TestCase
 {
     public function test_ac_a16_baseline_headers_are_sent(): void
     {
-        $this->get('/')
+        // The sign-in page: `/` is a redirect in core (F-018 A5) and the landing only with the cloud package.
+        $this->get(route('login'))
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'DENY')

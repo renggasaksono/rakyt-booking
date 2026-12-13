@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Landing;
+namespace Rakyt\Cloud\Tests\Feature\Landing;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -9,9 +9,10 @@ use Tests\Support\InteractsWithTenants;
 use Tests\TestCase;
 
 /**
- * F-017: the public marketing landing page at `/`. It is the `home` route, not
- * a `/<slug>` fallback; it resolves no tenant and drives the open self-serve
- * sign-up funnel. Analytics is Google Analytics 4, config-gated.
+ * F-017: the public marketing landing page at `/` (cloud package, ADR-0043).
+ * It is the `home` route, not a `/<slug>` fallback; it resolves no tenant and
+ * drives the open self-serve sign-up funnel. Analytics is Google Analytics 4,
+ * config-gated; the funnel events themselves are core (FunnelAnalyticsTest).
  */
 class LandingPageTest extends TestCase
 {
@@ -21,7 +22,7 @@ class LandingPageTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertInertia(fn (AssertableInertia $page) => $page->component('Home'));
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('Cloud/Home'));
     }
 
     public function test_ac_2_no_signed_in_seller_data_reaches_the_landing(): void
@@ -36,7 +37,7 @@ class LandingPageTest extends TestCase
             ->assertOk()
             // The seller navigation and account menu shared props never load here.
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('Home')
+                ->component('Cloud/Home')
                 ->missing('seller')
                 ->missing('account')
                 ->where('cta.url', route('dashboard')))
@@ -130,17 +131,6 @@ class LandingPageTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('analytics.measurementId', 'G-TEST123'));
     }
 
-    public function test_analytics_stays_off_across_the_signed_in_seller_app(): void
-    {
-        config(['services.google_analytics.measurement_id' => 'G-TEST123']);
-        $seller = $this->createTenant();
-
-        // The funnel ends at onboarding; the dashboard is outside it, so the
-        // analytics prop is not even shared there.
-        $this->actingAsTenant($seller)->get(route('dashboard'))
-            ->assertInertia(fn (AssertableInertia $page) => $page->missing('analytics'));
-    }
-
     public function test_ac_21_a_flashed_funnel_event_surfaces_on_a_funnel_page(): void
     {
         config(['services.google_analytics.measurement_id' => 'G-TEST123']);
@@ -149,27 +139,24 @@ class LandingPageTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('analytics.event', 'onboarding_publish'));
     }
 
-    public function test_ac_21_registration_flashes_the_sign_up_event(): void
-    {
-        $this->post(route('register'), ['name' => 'Agus', 'email' => 'agus@example.com', 'password' => 'rahasia123', 'terms' => true])
-            ->assertRedirect(route('onboarding.organization'))
-            ->assertSessionHas('analytics_event', 'sign_up');
-    }
-
-    public function test_ac_21_finishing_the_organization_step_flashes_onboarding_start(): void
-    {
-        $user = $this->signedUpUser();
-
-        $this->actingAs($user)
-            ->post(route('onboarding.organization'), $this->organizationInput())
-            ->assertRedirect(route('onboarding.trip'))
-            ->assertSessionHas('analytics_event', 'onboarding_start');
-    }
-
     public function test_the_home_route_is_not_a_public_slug_fallback(): void
     {
         // A `/<slug>` page is served by the public controller; `/` is the landing.
-        $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page->component('Home'));
+        $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page->component('Cloud/Home'));
         $this->assertSame(route('home'), url('/'));
+    }
+
+    public function test_the_landing_and_the_seller_nav_share_the_product_lockup(): void
+    {
+        $this->assertStringContainsString('<ProductMark', file_get_contents(__DIR__.'/../../../resources/js/components/MarketingNav.vue'));
+        $this->assertSame(__('landing.nav.brand_suffix'), __('trips.nav.brand_suffix'));
+    }
+
+    public function test_home_page_copy_comes_from_lang_files(): void
+    {
+        // ADR-0007: the landing page takes all its copy from this package's lang/id/landing.php.
+        $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Cloud/Home')
+            ->where('copy', __('landing')));
     }
 }

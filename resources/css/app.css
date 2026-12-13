@@ -3,6 +3,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../js/**/*.vue';
+@source '../../packages/cloud/resources/js/**/*.vue';
 
 /* Rakyt Sogan tokens — docs/design/README.md, ADR-0008. */
 @theme {

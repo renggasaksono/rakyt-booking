@@ -1,5 +1,8 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | F-006 Pengaturan → Pembayaran (seller payment instructions + QRIS, ADR-0018).
 | Supersedes F-001's interim "Rekening". Bank / e-wallet field labels still come
@@ -11,7 +14,7 @@ return [
     'nav_label' => 'Pembayaran',
     'title' => 'Pembayaran',
     'kicker' => 'Pengaturan',
-    'note' => 'Uang langsung masuk ke rekening Anda. Rakyt tidak memegang dana dan tidak memotong biaya.',
+    'note' => 'Uang langsung masuk ke rekening Anda. '.$brand.' tidak memegang dana dan tidak memotong biaya.',
     'back' => '← Pengaturan',
 
     'bank_title' => 'Rekening bank / e-wallet',

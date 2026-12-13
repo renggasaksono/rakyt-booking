@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { isOpen, toggle } from '../../lib/faq.js';
+import { isOpen, toggle } from '../lib/faq.js';
 
 /**
  * Landing FAQ accordion (F-017 AC-16). Single-open; logic in lib/faq.js.
