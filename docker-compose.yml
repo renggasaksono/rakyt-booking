@@ -29,6 +29,10 @@ services:
   queue:
     <<: *app
     command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+    # The image's healthcheck probes the web server, which only "app" runs. The
+    # worker is the container's main process: restart covers it if it exits.
+    healthcheck:
+      disable: true
     depends_on:
       app:
         condition: service_started
@@ -38,6 +42,8 @@ services:
   scheduler:
     <<: *app
     command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
     depends_on:
       app:
         condition: service_started

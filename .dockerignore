@@ -5,6 +5,7 @@
 !.env.selfhost.example
 node_modules
 vendor
+packages/cloud
 public/build
 public/hot
 public/storage
