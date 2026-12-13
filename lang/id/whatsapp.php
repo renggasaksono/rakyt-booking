@@ -1,5 +1,8 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | One home for every prefilled WhatsApp message body (F-008 AC-B1, D4). Button
 | labels stay in their page's lang file; only the message bodies live here, so
@@ -16,7 +19,7 @@
 return [
 
     // Chat WhatsApp — seller page (F-002 AC-11). Placeholders: :name.
-    'seller' => 'Halo :name, saya lihat halaman booking Anda di Rakyt. Mau tanya…',
+    'seller' => 'Halo :name, saya lihat halaman booking Anda di '.$brand.'. Mau tanya…',
 
     // Kabari operator — booking page (F-005 AC-33). Placeholders: :seller :trip :date :n :reference.
     'customer' => 'Halo :seller, saya sudah pesan :trip tanggal :date untuk :n orang. Kode pesanan :reference.',

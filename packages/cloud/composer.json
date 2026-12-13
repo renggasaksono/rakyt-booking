@@ -1,0 +1,27 @@
+{
+    "name": "rakyt/cloud",
+    "type": "library",
+    "version": "0.1.0",
+    "description": "rakyt.id-only parts of Rakyt Booking: the marketing landing, and later billing and plan entitlements (ADR-0043).",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rakyt\\Cloud\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rakyt\\Cloud\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Rakyt\\Cloud\\CloudServiceProvider"
+            ]
+        }
+    }
+}

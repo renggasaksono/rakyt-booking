@@ -1,5 +1,8 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | Customer booking form and booking page (F-005, mockups 1c, 1d/2e top half).
 */
@@ -8,7 +11,7 @@ return [
 
     'currency' => 'Rp',
 
-    'footer' => 'Dibuat dengan Rakyt',
+    'footer' => 'Dibuat dengan '.$brand,
 
     'head' => [
         // No customer data in <head> (AC-36).
@@ -84,13 +87,13 @@ return [
         'link_hint' => 'Simpan tautan ini untuk membuka pesanan Anda lagi — tidak perlu akun.',
         'save_proof' => 'Simpan bukti pesanan',
         // F-014 Q1: a paid / cancelled booking of a suspended seller. Neutral; the record stays.
-        'seller_unavailable' => 'Penjual ini tidak tersedia di Rakyt untuk sementara. Pesanan Anda tetap tercatat di halaman ini.',
+        'seller_unavailable' => 'Penjual ini tidak tersedia di '.$brand.' untuk sementara. Pesanan Anda tetap tercatat di halaman ini.',
     ],
 
     // F-006 customer payment screen (mockups 1d/2e/3e bottom half).
     'payment' => [
         'title' => 'Cara pembayaran',
-        'direct_notice' => 'Pembayaran langsung ke :seller. Rakyt tidak memotong biaya transaksi.',
+        'direct_notice' => 'Pembayaran langsung ke :seller. '.$brand.' tidak memotong biaya transaksi.',
         'no_methods' => 'Operator belum memasang instruksi pembayaran. Hubungi via WhatsApp.',
         'amount_label' => 'Jumlah transfer',
         'account_number_label' => 'Nomor rekening',
@@ -118,13 +121,13 @@ return [
         'rejected' => 'Bukti transfer ditolak.',
         'rejected_reason' => 'Alasan: :reason',
         // F-014 AC-6, Q1: the seller is suspended — no payment instructions, no upload. Neutral.
-        'paused' => 'Pembayaran sedang ditutup karena penjual ini tidak tersedia di Rakyt untuk sementara. Jangan transfer dulu sampai penjual aktif kembali.',
+        'paused' => 'Pembayaran sedang ditutup karena penjual ini tidak tersedia di '.$brand.' untuk sementara. Jangan transfer dulu sampai penjual aktif kembali.',
         // …and for a customer who already sent proof: nobody can check it for now.
-        'paused_review' => 'Penjual ini tidak tersedia di Rakyt untuk sementara, jadi bukti bayar Anda belum bisa dicek. Simpan bukti transfer Anda dan jangan transfer lagi.',
+        'paused_review' => 'Penjual ini tidak tersedia di '.$brand.' untuk sementara, jadi bukti bayar Anda belum bisa dicek. Simpan bukti transfer Anda dan jangan transfer lagi.',
         'errors' => [
             'evidence' => 'Unggah foto/berkas gambar (JPG/PNG), maks. 5 MB.',
             'expired' => 'Waktu pembayaran sudah habis.',
-            'seller_unavailable' => 'Bukti bayar belum bisa diunggah: penjual ini tidak tersedia di Rakyt untuk sementara.',
+            'seller_unavailable' => 'Bukti bayar belum bisa diunggah: penjual ini tidak tersedia di '.$brand.' untuk sementara.',
         ],
     ],
 

@@ -1,6 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import ProductMark from '../ProductMark.vue';
+import ProductMark from '@/components/ProductMark.vue';
 
 /**
  * Sticky landing nav (F-017): brand, in-page anchors, "Masuk" (secondary ink),

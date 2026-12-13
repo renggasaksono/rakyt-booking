@@ -1,5 +1,8 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | Pengaturan and Pengaturan → Profil usaha (F-001 section F).
 */
@@ -23,7 +26,7 @@ return [
     'payment_methods' => [
         'title' => 'Rekening',
         'kicker' => 'Pengaturan',
-        'note' => 'Uang langsung masuk ke rekening Anda. Rakyt tidak memegang dana dan tidak memotong biaya.',
+        'note' => 'Uang langsung masuk ke rekening Anda. '.$brand.' tidak memegang dana dan tidak memotong biaya.',
         'save' => 'Simpan rekening',
         'saved' => 'Rekening disimpan.',
     ],
@@ -35,7 +38,7 @@ return [
     'whatsapp' => 'Nomor WhatsApp usaha',
     'whatsapp_hint' => 'Pelanggan akan chat Anda di nomor ini.',
     'slug' => 'Link booking',
-    'slug_locked' => 'Hubungi Rakyt untuk mengganti link.',
+    'slug_locked' => 'Hubungi '.$brand.' untuk mengganti link.',
     'logo' => 'Logo',
     'logo_hint' => 'JPG, PNG atau WebP, maks. 2 MB. Ditampilkan persegi.',
     'logo_pick' => 'Pilih logo',

@@ -1,6 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import { useAnalytics } from '../../lib/useAnalytics.js';
+import { useAnalytics } from '@/lib/useAnalytics.js';
 
 /**
  * Lightweight opt-in prompt for Google Analytics (F-017 AC-20, ADR-0034).

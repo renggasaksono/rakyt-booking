@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
-use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -47,13 +46,5 @@ class TranslationsTest extends TestCase
 
         $this->assertSame('Email harus berupa alamat email yang valid.', $errors->first('email'));
         $this->assertSame('Nama wajib diisi.', $errors->first('name'));
-    }
-
-    public function test_home_page_copy_comes_from_lang_files(): void
-    {
-        // The landing page (F-017) takes all its copy from lang/id/landing.php.
-        $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('Home')
-            ->where('copy', __('landing')));
     }
 }

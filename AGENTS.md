@@ -33,7 +33,11 @@ Full context: [`docs/product/blueprint.md`](docs/product/blueprint.md) · UI ref
 5. **Mobile first.** Design and test at phone width first. Large tap targets, clear validation, loading/error states.
 6. **UI copy in Bahasa Indonesia**; code, comments, commits and docs in English. See [ADR-0007](docs/decisions/0007-ui-language-bahasa-indonesia.md).
 7. **Secrets never in git.** `.env` stays local.
-8. **Admin is a separate boundary.** `/admin` (F-010–F-015) is gated server-side to the platform admin; cross-organization reads live only in admin query classes — never loosen seller scopes or policies to make admin work easier. Every admin route gets authorization tests (guest, seller, admin) and every sensitive admin action an audit test. No impersonation, DB browser, multi-admin roles or booking/payment editing without a new ADR. See [ADR-0011](docs/decisions/0011-platform-admin-access.md).
+8. **Open core.** Core (this app) never references the cloud package (`packages/cloud`, `Rakyt\Cloud`): rakyt.id-only
+   code (marketing landing, later billing and plan entitlements) lives there and plugs in through the container. Every
+   product feature goes in core. The brand and host come from config (`rakyt.brand.name`, `rakyt.public_host`), never
+   literals in `lang/`. Core tests must pass with the package removed (CI's `core` job). See [ADR-0043](docs/decisions/0043-open-core-edition.md).
+9. **Admin is a separate boundary.** `/admin` (F-010–F-015) is gated server-side to the platform admin; cross-organization reads live only in admin query classes — never loosen seller scopes or policies to make admin work easier. Every admin route gets authorization tests (guest, seller, admin) and every sensitive admin action an audit test. No impersonation, DB browser, multi-admin roles or booking/payment editing without a new ADR. See [ADR-0011](docs/decisions/0011-platform-admin-access.md).
 
 ## Stack (see [ADR-0002](docs/decisions/0002-stack-laravel-inertia-vue-tailwind.md))
 
@@ -76,6 +80,15 @@ checkout made before the rename may still show `Pages/`: fix it once with `mv re
 - Bulk `insert` on tenant models gets the current organization automatically; `upsert` must include `organization_id`
   in its conflict target; `updateOrInsert`, `updateFrom`, `insertUsing` and `truncate` throw — use `updateOrCreate`.
   `organization_id` can never be updated. Log models, not their attributes (they are logged as class + key). Never add an unscoped relation to `Organization` (e.g. `users()`); authorise organizations via `OrganizationPolicy`.
+- Install mode (F-018): `App\Edition\InstallMode` (`single` | `multi`, `config('rakyt.mode')`, read per call so tests
+  switch it with `config()`). Routes are always registered: `install-mode:multi` 404s the admin area on a single
+  install and `signup-open` closes "Daftar" once its seller exists. Core's `HomeController` redirects by mode; the
+  cloud package rebinds it to the landing, so a core test of `/` binds `HomeController` back before its first request.
+- The cloud package (`packages/cloud`, a Composer path package until the public launch) adds pages under the
+  `Cloud/` Inertia prefix (`packages/cloud/resources/js/pages/Cloud/…`), copy through a translation path
+  (non-namespaced keys, e.g. `landing.*`), and its tests in `packages/cloud/tests` (phpunit's `Cloud` suite, Vitest
+  include). Package Vue files import core code with the `@/` alias (= `resources/js`). CI's `core` job removes the
+  package and runs `php artisan test --testsuite=Unit,Feature`; a core test that needs the landing belongs in the package.
 - Never-flashed fields (passwords, tokens) live in `App\Security\SensitiveInput::FIELDS`.
 - All UI copy lives in `lang/id/*.php` (Vue pages get it as props); never hard-code Bahasa strings in views.
 - Audited actions go through `App\Audit\AuditLog`, inside the same `DB::transaction` as the change. A seller-level event must resolve an organization (it throws otherwise). A **platform-level** admin event (the admin is a member of no organization, F-010) is the only exception: add the case to `AuditAction::isPlatformLevel()`; `AuditLog` then stores it with a null `organization_id`, allowed because `AuditEvent implements OrganizationOptional` (and `audit_events.organization_id` is nullable). Never make a seller model `OrganizationOptional`.

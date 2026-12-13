@@ -1,5 +1,8 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | Guided first trip, mockups 4b–4f (F-001 sections B–E).
 */
@@ -31,7 +34,7 @@ return [
         'whatsapp_hint' => 'Pelanggan akan chat Anda di nomor ini.',
         'whatsapp_invalid' => 'Nomor WhatsApp tidak valid',
         'slug' => 'Link booking',
-        'slug_prefix' => 'rakyt.id/',
+        'slug_prefix' => config('rakyt.public_host').'/',
         'slug_hint' => 'Huruf kecil, angka, dan tanda -. 3–30 karakter.',
         'slug_checking' => 'Memeriksa…',
         'slug_available' => '✓ Tersedia',
@@ -39,7 +42,7 @@ return [
         'slug_reserved' => '✕ Tidak bisa dipakai',
         'slug_invalid' => 'Gunakan 3–30 huruf kecil, angka, atau tanda - (tidak di awal/akhir, tidak dobel).',
         'slug_suggestions' => 'Coba:',
-        'slug_locked' => 'Hubungi Rakyt untuk mengganti link.',
+        'slug_locked' => 'Hubungi '.$brand.' untuk mengganti link.',
         'submit' => 'Lanjut ke trip pertama',
     ],
 
@@ -88,7 +91,7 @@ return [
 
     'payment' => [
         'title' => 'Ke mana pelanggan transfer?',
-        'note' => 'Uang langsung masuk ke rekening Anda. Rakyt tidak memegang dana dan tidak memotong biaya.',
+        'note' => 'Uang langsung masuk ke rekening Anda. '.$brand.' tidak memegang dana dan tidak memotong biaya.',
         'provider' => 'Bank / e-wallet',
         'provider_placeholder' => 'Pilih bank / e-wallet',
         'provider_name' => 'Nama bank / e-wallet',

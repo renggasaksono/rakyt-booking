@@ -1,0 +1,62 @@
+# Self-hosted Rakyt Booking (F-018 slice B). Quick start: docs/self-hosting.md
+#   cp .env.selfhost.example .env   # then fill in APP_KEY, APP_URL, DB_PASSWORD, mail
+#   docker compose up -d --build
+#   docker compose exec app php artisan rakyt:install
+
+x-app: &app
+  build: .
+  image: rakyt-booking:local
+  env_file: .env
+  environment:
+    DB_HOST: db
+  volumes:
+    - storage:/app/storage/app
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    environment:
+      DB_HOST: db
+      RAKYT_RUN_MIGRATIONS: "true"
+    ports:
+      - "${APP_PORT:-8080}:80"
+
+  # Photo variants and emails (ADR-0015).
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_started
+
+  # Mandatory: releases unpaid seat holds after 2 hours and closes departures
+  # past their deadline, every minute (ADR-0006, F-003 AC-37, F-005 AC-24).
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_started
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-rakyt_booking}
+      POSTGRES_USER: ${DB_USERNAME:-rakyt}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-rakyt} -d ${DB_DATABASE:-rakyt_booking}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  storage:
+  pgdata:

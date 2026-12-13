@@ -82,3 +82,7 @@ Source of UI wording: [design mockup](../design/README.md).
 > Decided 2026-10-19 ([F-005 Q3](../features/F-005-customer-booking-and-seat-hold.md#open-questions),
 > [ADR-0026](../decisions/0026-booking-record-and-lifecycle.md) §1–2): this one set lives on `bookings.status`;
 > *pending* (`awaiting_payment`, `needs_review`) and *confirmed* (`paid`) are UI groupings.
+| core | — | The open-source app: the whole booking product, tenancy and the admin area (ADR-0043). Never references the cloud package. |
+| cloud package | — | `rakyt/cloud` (`packages/cloud` until launch): rakyt.id-only code — the marketing landing, later billing and plan entitlements (ADR-0043). |
+| install mode | — | `RAKYT_MODE`: `single` = one seller per install (self-hosted; sign-up closes once the seller exists, no admin area), `multi` = the platform (rakyt.id). F-018. |
+| self-hosted install | — | A copy of core run by an operator on their own server, set up with `php artisan rakyt:install` ([self-hosting guide](../self-hosting.md)). |

@@ -1,12 +1,15 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | Seller account: sign-up, sign-in, password reset, email verification and
 | Pengaturan → Akun (F-001 section A, ADR-0012).
 */
 
 return [
-    'brand' => 'Rakyt',
+    'brand' => $brand,
     // The "Rakyt | Booking" product lockup, same as the landing nav (landing.nav.brand_suffix).
     'brand_suffix' => 'Booking',
 
@@ -35,11 +38,11 @@ return [
     ],
 
     // F-014 AC-5: shown on "Masuk" when the seller's organization is suspended. Neutral on purpose.
-    'suspended' => 'Akun usaha ini sedang ditangguhkan, jadi belum bisa masuk. Untuk informasi lebih lanjut, hubungi tim Rakyt.',
+    'suspended' => 'Akun usaha ini sedang ditangguhkan, jadi belum bisa masuk. Untuk informasi lebih lanjut, hubungi tim '.$brand.'.',
 
     'login' => [
         'title' => 'Masuk',
-        'headline' => 'Masuk ke Rakyt',
+        'headline' => 'Masuk ke '.$brand,
         'email' => 'Email',
         'password' => 'Password',
         'remember' => 'Ingat saya',
@@ -86,7 +89,7 @@ return [
         'title' => 'Verifikasi email',
         'verified' => 'Email Anda sudah terverifikasi.',
         'invalid' => 'Link verifikasi sudah tidak berlaku. Masuk lalu pilih "Kirim ulang" untuk link baru.',
-        'continue' => 'Lanjut ke Rakyt',
+        'continue' => 'Lanjut ke '.$brand,
     ],
 
     'settings' => [
@@ -120,26 +123,26 @@ return [
 
     'mail' => [
         'greeting' => 'Halo :name,',
-        'salutation' => "Salam,\nTim Rakyt",
+        'salutation' => "Salam,\nTim {$brand}",
         'verify_subject' => 'Verifikasi email Anda',
         'verify_line' => 'Klik tombol di bawah untuk memastikan email ini milik Anda.',
         'verify_action' => 'Verifikasi email',
         'verify_expire' => 'Link berlaku :minutes menit.',
-        'verify_ignore' => 'Jika Anda tidak mendaftar di Rakyt, abaikan email ini.',
-        'reset_subject' => 'Atur ulang password Rakyt',
-        'reset_line' => 'Kami menerima permintaan untuk mengatur ulang password akun Rakyt Anda.',
+        'verify_ignore' => 'Jika Anda tidak mendaftar di '.$brand.', abaikan email ini.',
+        'reset_subject' => 'Atur ulang password '.$brand,
+        'reset_line' => 'Kami menerima permintaan untuk mengatur ulang password akun '.$brand.' Anda.',
         'reset_action' => 'Buat password baru',
         'reset_expire' => 'Link berlaku :minutes menit dan hanya bisa dipakai sekali.',
         'reset_ignore' => 'Jika Anda tidak meminta ini, abaikan email ini. Password Anda tidak berubah.',
-        'email_changed_subject' => 'Email akun Rakyt Anda diganti',
-        'email_changed_line' => 'Email akun Rakyt Anda diganti ke :email.',
-        'email_changed_warning' => 'Jika bukan Anda yang menggantinya, segera hubungi Rakyt lewat WhatsApp.',
+        'email_changed_subject' => 'Email akun '.$brand.' Anda diganti',
+        'email_changed_line' => 'Email akun '.$brand.' Anda diganti ke :email.',
+        'email_changed_warning' => 'Jika bukan Anda yang menggantinya, segera hubungi '.$brand.' lewat WhatsApp.',
     ],
 
     'legal' => [
         'terms_title' => 'Syarat penggunaan',
         'privacy_title' => 'Kebijakan privasi',
-        'placeholder' => 'Teks lengkap sedang disiapkan dan akan tersedia sebelum Rakyt dibuka untuk umum.',
+        'placeholder' => 'Teks lengkap sedang disiapkan dan akan tersedia sebelum '.$brand.' dibuka untuk umum.',
         'back' => 'Kembali',
     ],
 ];

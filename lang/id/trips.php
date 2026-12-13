@@ -1,5 +1,8 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
 | F-003 Trips & departures — seller UI copy (ADR-0007).
 */
@@ -7,7 +10,7 @@
 return [
 
     'nav' => [
-        'brand' => 'Rakyt',
+        'brand' => $brand,
         // The "Rakyt | Booking" product lockup, same as the landing nav (landing.nav.brand_suffix).
         'brand_suffix' => 'Booking',
         'trips' => 'Trip & keberangkatan',

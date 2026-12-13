@@ -1,7 +1,10 @@
 <?php
 
+// F-018 A6: the brand comes from config, never a literal (ADR-0043).
+$brand = (string) config('rakyt.brand.name');
+
 /*
-| Public booking pages rakyt.id/<slug> and rakyt.id/<slug>/<trip> (F-002).
+| Public booking pages <host>/<slug> and <host>/<slug>/<trip> (F-002).
 */
 
 return [
@@ -78,19 +81,19 @@ return [
         ],
     ],
 
-    'footer' => 'Dibuat dengan Rakyt',
+    'footer' => 'Dibuat dengan '.$brand,
 
     // Server-rendered <head> (AC-29, AC-30).
     // F-014: a suspended seller's link. Neutral, and nothing of the seller on it.
     'unavailable' => [
-        'title' => 'Halaman tidak tersedia · Rakyt Booking',
+        'title' => 'Halaman tidak tersedia · '.$brand.' Booking',
         'heading' => 'Halaman ini sedang tidak tersedia',
         'message' => 'Trip di link ini belum bisa dilihat atau dipesan saat ini. Coba lagi nanti.',
-        'home' => 'Ke beranda Rakyt',
+        'home' => 'Ke beranda '.$brand,
     ],
 
     'head' => [
-        'seller_title' => ':name · Rakyt Booking',
+        'seller_title' => ':name · '.$brand.' Booking',
         'seller_description' => ':n trip · :city',
         'trip_title' => ':trip · :name',
         'trip_from' => 'Mulai :price/orang',

@@ -1,5 +1,5 @@
 <script setup>
-import RakytMark from './marketing/RakytMark.vue';
+import RakytMark from './RakytMark.vue';
 
 /**
  * The "Rakyt | Booking" product lockup: monogram, wordmark, a hairline and the

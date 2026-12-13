@@ -1,6 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import RakytMark from './RakytMark.vue';
+import RakytMark from '@/components/RakytMark.vue';
 
 /**
  * Landing footer (F-017 AC-6): the Rakyt brand lockup — an ink tile holding the

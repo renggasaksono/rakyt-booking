@@ -1,10 +1,10 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
-import MarketingLayout from '../layouts/MarketingLayout.vue';
-import HeroDemo from '../components/marketing/HeroDemo.vue';
-import FaqAccordion from '../components/marketing/FaqAccordion.vue';
-import { FUNNEL_EVENTS } from '../lib/analytics.js';
-import { useAnalytics } from '../lib/useAnalytics.js';
+import MarketingLayout from '../../layouts/MarketingLayout.vue';
+import HeroDemo from '../../components/HeroDemo.vue';
+import FaqAccordion from '../../components/FaqAccordion.vue';
+import { FUNNEL_EVENTS } from '@/lib/analytics.js';
+import { useAnalytics } from '@/lib/useAnalytics.js';
 
 /**
  * Public marketing landing page at `/` (F-017). Replaces the old placeholder.

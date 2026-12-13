@@ -26,6 +26,7 @@ Status flow: `draft` → `ready` → `in-progress` → `done` (or `parked`). Kee
 | [F-015](F-015-admin-audit-log.md) | Audit logging for admin actions | P0 | done | MVP wk 4 |
 | [F-016](F-016-booking-confirmation-retrieval.md) | Booking confirmation — copy link & print-friendly proof | P0 | ready | MVP wk 4 |
 | [F-017](F-017-public-landing-page.md) | Public landing page | P0 | in-progress | MVP pilot prep |
+| [F-018](F-018-self-hosted-edition.md) | Self-hosted edition (open core) | P0 | in-progress | Open-core prep (launch after pilot) |
 
 F-010–F-015 form the internal admin panel for the sole platform admin during MVP/pilot (ADR-0011).
 
