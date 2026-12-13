@@ -104,7 +104,8 @@ class PublicRoutingTest extends TestCase
     {
         $this->get('/masuk')->assertOk();
         $this->get('/daftar')->assertOk();
-        $this->get('/up')->assertOk();
+        // The health endpoint answers itself (F-009 B6): JSON, 503 until heartbeats exist.
+        $this->get('/up')->assertJsonStructure(['status', 'checks']);
         $this->get('/syarat')->assertOk();
     }
 

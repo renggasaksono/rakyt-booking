@@ -164,6 +164,20 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        // Registered by the Sentry SDK when absent (F-009 B1). Defined here so they redact like
+        // every channel; neither is in the default stack, so logs never go to Sentry by default.
+        'sentry' => [
+            'driver' => 'sentry',
+            'level' => 'error',
+            'tap' => [RedactLogs::class],
+        ],
+
+        'sentry_logs' => [
+            'driver' => 'sentry_logs',
+            'level' => 'warning',
+            'tap' => [RedactLogs::class],
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],

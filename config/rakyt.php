@@ -42,6 +42,19 @@ return [
     'admin_query_path' => 'app/Admin/Queries',
 
     /*
+    | Operations (F-009 slice B, ADR-0016, ADR-0044). The health endpoint
+    | (`/up`) reports `degraded` — and answers 503 — when the scheduler or queue
+    | heartbeat is older than `heartbeat_stale_minutes`, or, where backups are
+    | enabled, when the last successful backup is older than `backup_stale_hours`.
+    */
+    'operations' => [
+        'heartbeat_stale_minutes' => 5,
+        'backup_stale_hours' => 26,
+        // Daily database backup to the `backups` disk (config/backup.php).
+        'backups_enabled' => (bool) env('BACKUP_ENABLED', false),
+    ],
+
+    /*
     | Platform admin (F-010, ADR-0011). The admin's access window is a rolling
     | idle timeout, deliberately shorter than the 120-minute seller session
     | (config/session.php): once idle longer than this the admin must pass the
