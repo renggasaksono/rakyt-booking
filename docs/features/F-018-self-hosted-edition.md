@@ -75,7 +75,7 @@ a plugin system, white-label theming, a web-based installer, one-click hosting t
 - [x] **B2** `rakyt:install` refuses once a seller account exists and changes nothing.
 - [x] **B3** Scripted installs: `--name`, `--email`, and the password from `RAKYT_INSTALL_PASSWORD` (never an option,
   so it stays out of shell history); invalid input creates nobody.
-- [ ] **B4** `docker compose up` starts app, PostgreSQL 17, queue worker and scheduler; a fresh install reaches a
+- [x] **B4** `docker compose up` starts app, PostgreSQL 17, queue worker and scheduler; a fresh install reaches a
   published trip and a booking whose hold the scheduler releases (manual smoke, recorded here).
 - [x] **B5** `docs/self-hosting.md` covers requirements, Docker quick start, VPS install, mail, storage, backups,
   upgrades and why the scheduler is mandatory.
@@ -113,5 +113,13 @@ Tests: `tests/Feature/Edition/InstallModeTest.php` (A1–A5, A11), `OpenCoreBoun
   tests, core-only CI job); slice B `rakyt:install`, Docker files and `docs/self-hosting.md` built, B4 manual smoke
   pending. ADR-0043 proposed.
 - 2026-12-13 — Licence decided: AGPL-3.0-only for core (Rengga). CLA still to confirm before slice C.
+- 2026-12-13 — B4 smoke-tested on Docker Desktop 29 (arm64) following `docs/self-hosting.md` with
+  `SESSION_SECURE_COOKIE=false` and `MAIL_MAILER=log`: image builds, app migrates on start, `rakyt:install` (scripted)
+  creates the seller, `/` → `/masuk`, sign-in → onboarding → published trip with photo, `/` → the seller's page,
+  `/daftar` and `/admin` 404, a customer booking holds 2 seats, the queue container writes the `w400`/`w800`
+  variants, and the scheduler cancels the booking (`hold_expired`) and returns the seats once its hold is past.
+  Fixed on the way: Composer stage skips the extension check (the runtime has them), one-off `docker compose run app`
+  no longer migrates, queue/scheduler drop the image's web healthcheck, and the image leaves out `packages/cloud`
+  (it served the rakyt.id landing at `/`). Not covered: real SMTP, HTTPS behind a proxy, `arm64`-only (no amd64 run).
 - 2026-12-13 — A11 added and built: the sign-in page hides the "Daftar" link once a single install's sign-up is closed
   (found in the B4 Docker smoke test).
