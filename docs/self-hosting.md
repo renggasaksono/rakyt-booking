@@ -51,13 +51,17 @@ The stack has four containers:
 - `scheduler`: holds and deadlines.
 - `db`: PostgreSQL 17, with its data in the `pgdata` volume.
 
+The image is the open core edition: it leaves out the rakyt.id-only package (`packages/cloud`), so `/` opens your
+own booking page rather than the rakyt.id landing.
+
 Uploaded photos and payment evidence live in the `storage` volume.
 
 ### HTTPS
 
 Put the app behind your usual reverse proxy (Caddy, Nginx, Traefik or a Cloudflare tunnel), point it at
 `APP_PORT` and keep `SESSION_SECURE_COOKIE=true`. Only for a quick plain-HTTP test on `localhost`, set
-`SESSION_SECURE_COOKIE=false`.
+`SESSION_SECURE_COOKIE=false`. Booking links show `APP_URL`'s host without its port, so on a test port such as
+`localhost:8080` they read `localhost/<link>`; behind the proxy on 443 they are exact.
 
 ## Manual install (VPS)
 
