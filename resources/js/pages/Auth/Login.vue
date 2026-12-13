@@ -121,7 +121,10 @@ function submit() {
                 </Link>
             </div>
 
-            <p class="text-sm text-ink">
+            <p
+                v-if="urls.register"
+                class="text-sm text-ink"
+            >
                 {{ t(copy, 'login.no_account') }}
                 <Link
                     :href="urls.register"

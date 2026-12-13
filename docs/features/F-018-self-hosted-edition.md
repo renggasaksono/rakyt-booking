@@ -63,6 +63,8 @@ a plugin system, white-label theming, a web-based installer, one-click hosting t
   references `Rakyt\Cloud` or `packages/cloud`, except the Inertia page glob in `resources/js/app.js` and the
   Vitest/ESLint include globs; a guard test enforces it.
 - [x] **A10** CI runs the PHP and JS suites twice: with the cloud package and with it removed (core-only).
+- [x] **A11** Single mode: the sign-in page shows "Belum punya akun? Daftar" only while sign-up is open (A2); once the
+  seller exists it is hidden instead of linking to a 404. Multi mode always shows it.
 
 ### Slice B — packaging
 
@@ -95,7 +97,7 @@ a plugin system, white-label theming, a web-based installer, one-click hosting t
 - The cloud package may rebind core controllers and add routes, pages, translations and reserved slugs; it must not
   touch tenancy, policies or seat logic.
 
-Tests: `tests/Feature/Edition/InstallModeTest.php` (A1–A5), `OpenCoreBoundaryTest.php` (A6, A7, A9),
+Tests: `tests/Feature/Edition/InstallModeTest.php` (A1–A5, A11), `OpenCoreBoundaryTest.php` (A6, A7, A9),
 `InstallCommandTest.php` (B1–B3), `tests/Feature/Analytics/FunnelAnalyticsTest.php` (core funnel analytics),
 `packages/cloud/tests/Feature/Landing/LandingPageTest.php` (A8); CI matrix `cloud` / `core` (A10).
 
@@ -111,3 +113,5 @@ Tests: `tests/Feature/Edition/InstallModeTest.php` (A1–A5), `OpenCoreBoundaryT
   tests, core-only CI job); slice B `rakyt:install`, Docker files and `docs/self-hosting.md` built, B4 manual smoke
   pending. ADR-0043 proposed.
 - 2026-12-13 — Licence decided: AGPL-3.0-only for core (Rengga). CLA still to confirm before slice C.
+- 2026-12-13 — A11 added and built: the sign-in page hides the "Daftar" link once a single install's sign-up is closed
+  (found in the B4 Docker smoke test).
