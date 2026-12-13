@@ -17,7 +17,8 @@ use App\Operations\SentryScrubber;
 return [
 
     // @see https://docs.sentry.io/concepts/key-terms/dsn-explainer/
-    'dsn' => env('SENTRY_LARAVEL_DSN'),
+    // `?: null`: the example env files leave these empty, and "" is not "unset".
+    'dsn' => env('SENTRY_LARAVEL_DSN') ?: null,
 
     // @see https://spotlightjs.com/
     // 'spotlight' => false,
@@ -27,10 +28,10 @@ return [
 
     // The release version of your application
     // Example with dynamic git hash: trim(exec('git --git-dir ' . base_path('.git') . ' log --pretty="%h" -n1 HEAD'))
-    'release' => env('SENTRY_RELEASE'),
+    'release' => env('SENTRY_RELEASE') ?: null,
 
     // When left empty or `null` the Laravel environment will be used (usually discovered from `APP_ENV` in your `.env`)
-    'environment' => env('SENTRY_ENVIRONMENT'),
+    'environment' => env('SENTRY_ENVIRONMENT') ?: null,
 
     // Override the organization ID used for trace continuation checks.
     'org_id' => null,
@@ -39,7 +40,7 @@ return [
     'sample_rate' => 1.0,
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#traces_sample_rate
-    'traces_sample_rate' => env('SENTRY_TRACES_SAMPLE_RATE') === null ? null : (float) env('SENTRY_TRACES_SAMPLE_RATE'),
+    'traces_sample_rate' => is_numeric(env('SENTRY_TRACES_SAMPLE_RATE')) ? (float) env('SENTRY_TRACES_SAMPLE_RATE') : null,
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#profiles_sample_rate
     'profiles_sample_rate' => null,
