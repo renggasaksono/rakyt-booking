@@ -29,7 +29,11 @@ Full context: [`docs/product/blueprint.md`](docs/product/blueprint.md) · UI ref
 1. **Tenant isolation.** Every seller-owned record is scoped to an `organization`. Authorise server-side (policies), never by hiding UI. Cross-seller data exposure is launch-blocking. Write a cross-tenant access test for every new seller-owned resource.
 2. **No overbooking.** Seat changes happen inside a DB transaction with a row lock or atomic update. Holds expire and release automatically. See [ADR-0006](docs/decisions/0006-seat-hold-and-capacity-locking.md).
 3. **Seller-direct payments.** Rakyt never holds, pools, splits or pays out customer funds. See [ADR-0003](docs/decisions/0003-seller-direct-payments.md).
-4. **Scope discipline.** Only P0 work until the roadmap says otherwise. P2 items (marketplace, plugin store, reseller hierarchies, dynamic pricing, ERP/CRM, native apps, AI features) are out — do not build them "while you're there".
+4. **Scope discipline.** Only P0 work until the roadmap says otherwise. **Development hold (2026-12-14):** until the
+   Pilot-go gate, build only core booking-loop work (F-001–F-009, F-016; admin F-010–F-015 when a pilot needs it) —
+   fixes, security, remaining acceptance criteria — plus the F-017 landing, whose redesign happens outside the repo.
+   F-018 and anything new are parked; see the hold note in
+   [`docs/roadmaps/README.md`](docs/roadmaps/README.md). P2 items (marketplace, plugin store, reseller hierarchies, dynamic pricing, ERP/CRM, native apps, AI features) are out — do not build them "while you're there".
 5. **Mobile first.** Design and test at phone width first. Large tap targets, clear validation, loading/error states.
 6. **UI copy in Bahasa Indonesia**; code, comments, commits and docs in English. See [ADR-0007](docs/decisions/0007-ui-language-bahasa-indonesia.md).
 7. **Secrets never in git.** `.env` stays local.

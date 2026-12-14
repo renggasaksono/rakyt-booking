@@ -2,7 +2,8 @@
 
 ## 1. Pick up work
 
-1. Open [`roadmaps/README.md`](../roadmaps/README.md). Only take items marked **Now**.
+1. Open [`roadmaps/README.md`](../roadmaps/README.md). Only take items marked **Now**, and respect a development hold
+   noted at its top (since 2026-12-14: core booking-loop work and the F-017 landing only; parked specs are not built).
 2. Open the feature spec. If its status is `draft`, the first job is to make it `ready`: fill acceptance criteria and resolve or explicitly defer open questions. Ask the human for anything that is a product call.
 3. Check [`decisions/`](../decisions/README.md) for ADRs that constrain the work.
 4. Create a branch: `feat/F-NNN-short-name`.

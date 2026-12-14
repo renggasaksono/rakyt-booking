@@ -1,12 +1,12 @@
 ---
 id: F-018
 title: Self-hosted edition (open core)
-status: in-progress
+status: parked
 priority: P0
 roadmap: open-core-prep
 mockups: []
 decisions: ["0043"]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # F-018 · Self-hosted edition (open core)
@@ -123,3 +123,4 @@ Tests: `tests/Feature/Edition/InstallModeTest.php` (A1–A5, A11), `OpenCoreBoun
   (it served the rakyt.id landing at `/`). Not covered: real SMTP, HTTPS behind a proxy, `arm64`-only (no amd64 run).
 - 2026-12-13 — A11 added and built: the sign-in page hides the "Daftar" link once a single install's sign-up is closed
   (found in the B4 Docker smoke test).
+- 2026-12-14 — **Parked** (development hold until the Pilot-go gate, Rengga). Slices A and B are merged and stay in core; slice C (C1–C4: private cloud repository, public repository, licence, `v0.1.0`), the CLA and the neutral logo wait. Core-only CI (`core` job) keeps running so the split does not rot.

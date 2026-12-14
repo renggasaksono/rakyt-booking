@@ -6,7 +6,7 @@ priority: P0
 roadmap: mvp-pilot-prep
 mockups: [landing-sogan-cerah]
 decisions: ["0007", "0008", "0019", "0024", "0033", "0034"]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # F-017 · Public landing page
@@ -14,7 +14,7 @@ updated: 2026-12-13
 ## Problem
 
 A seller who hears about Rakyt lands on `rakyt.id` and today sees a bare splash
-([`Home.vue`](../../resources/js/pages/Home.vue)): the wordmark, a one-line tagline, and two buttons. It explains
+([`Home.vue`](../../packages/cloud/resources/js/pages/Cloud/Home.vue)): the wordmark, a one-line tagline, and two buttons. It explains
 nothing, builds no trust, and gives an operator no reason to sign up. We need one public page that tells an Indonesian
 tour/activity operator what Rakyt does, shows it is free to start and that money goes straight to their own account,
 and moves them into the **existing open, free sign-up** (`/daftar` → onboarding) with a single clear call to action.
@@ -222,3 +222,4 @@ corners (ADR-0008) and never renders tenant data.
   `HomeController`), `packages/cloud/resources/js/pages/Cloud/Home.vue` and its marketing components,
   `packages/cloud/lang/id/landing.php`, tests in `packages/cloud/tests`. Behaviour unchanged. The funnel analytics
   (GA4, `analytics_event` flashes) stays in core: `tests/Feature/Analytics/FunnelAnalyticsTest.php`.
+- 2026-12-14 — Stays **in progress** during the development hold (Rengga): the landing redesign is being worked on outside this repository (design mockups); it lands in the cloud package when ready. Open: AC-14 device check, AC-23 / Q8 Google Analytics disclosure on `/privasi` (required before the landing goes live), Q4, Q6.
