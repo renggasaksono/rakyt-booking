@@ -1,7 +1,7 @@
 ---
 id: 0043
 title: Open-core edition — AGPL core, private cloud package, single/multi install mode
-status: proposed
+status: accepted
 date: 2026-12-13
 deciders: [Rengga]
 related: [F-018, F-017, ADR-0002, ADR-0004, ADR-0010, ADR-0011, ADR-0019, ADR-0033, ADR-0034]
