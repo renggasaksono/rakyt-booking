@@ -96,7 +96,14 @@ Instead of `schedule:work` you may use a cron entry: `* * * * * cd /path/to/app 
 | `RAKYT_BRAND_NAME` | Name shown in the app, emails and page titles. |
 | `RAKYT_PUBLIC_HOST` / `RAKYT_PUBLIC_SCHEME` | Host and scheme in booking links; the host defaults to `APP_URL`'s. |
 | `MEDIA_PUBLIC_DISK` / `MEDIA_PRIVATE_DISK` | Use an S3-compatible bucket instead of local storage (set the `AWS_*` variables). Payment evidence must stay on a private disk. |
+| `TRUSTED_PROXIES` | Addresses of a proxy, load balancer or CDN in front of the app (comma-separated, or `*`), so rate limits see real visitors. Leave empty if visitors connect to the app directly. |
 | `GA_MEASUREMENT_ID` | Optional Google Analytics 4 on the sign-up pages; off when empty. |
+
+## Before going live
+
+Run `php artisan rakyt:production-check` (in Docker: `docker compose exec app php artisan rakyt:production-check`).
+It fails on unsafe settings (debug on, plain HTTP, mail not configured, …) and warns on ones that depend on your
+server.
 
 ## Health check
 

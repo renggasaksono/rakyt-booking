@@ -89,6 +89,10 @@ checkout made before the rename may still show `Pages/`: fix it once with `mv re
   (non-namespaced keys, e.g. `landing.*`), and its tests in `packages/cloud/tests` (phpunit's `Cloud` suite, Vitest
   include). Package Vue files import core code with the `@/` alias (= `resources/js`). CI's `core` job removes the
   package and runs `php artisan test --testsuite=Unit,Feature`; a core test that needs the landing belongs in the package.
+- Hardening (F-009 slice C, ADR-0045): a new route with a parameter fails `SellerRouteCrossTenantSweepTest` until it is
+  a seller route the sweep can fill (add a fixture for a new parameter) or classified there (admin, public, …). Queued
+  classes hold typed ids, never models (`QueuedJobGuardTest`). Behind a proxy set `TRUSTED_PROXIES`; check a production
+  install with `php artisan rakyt:production-check`.
 - Operations (F-009 slice B, ADR-0044): `/up` is our `HealthController` (no session/CSRF/Inertia), checks only
   `ok`/`degraded`; heartbeats live in `App\Operations\Heartbeat` (cache). Sentry is off without `SENTRY_LARAVEL_DSN`;
   every event passes `App\Operations\SentryScrubber` — keep `config/sentry.php` trimmed (every `env()` read in config

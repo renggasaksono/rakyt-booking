@@ -4,6 +4,15 @@ Do this on staging first, then production. Tick each (ops) criterion in the
 [F-009 spec](../features/F-009-tenancy-security-operations.md) only after its check below is done, and record the date
 and who did it in the log at the bottom.
 
+## 0. Production configuration — F-009 C2
+
+1. If anything sits in front of PHP (load balancer, Cloudflare, a reverse proxy), set `TRUSTED_PROXIES` to its
+   addresses (or `*` if PHP can only be reached through it). Leave it empty only if clients connect to PHP directly.
+2. `php artisan config:cache && php artisan rakyt:production-check` → no `fail` rows; read every `warn` row.
+3. Check the web server redirects plain HTTP: `curl -sI http://<host>/` → `301` to `https://`.
+4. Check rate limits see real IPs: as a test seller, hide and re-publish a test trip; in `/admin/audit` the
+   `trip.unpublished` event's IP is your own public IP, not the proxy's.
+
 ## 1. Error tracking — F-009 B1
 
 1. Create a Sentry project (Laravel). Alerts: new issue → the founder's email and phone push (ADR-0016).
