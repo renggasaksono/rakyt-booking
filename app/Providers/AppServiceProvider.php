@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Bookings\BookingDepartureBookings;
+use App\Operations\Heartbeat;
 use App\Payments\ActivePaymentMethods;
 use App\Security\RateLimits;
 use App\Security\RecordLastLogin;
@@ -13,6 +14,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Backup\Events\BackupWasSuccessful;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,5 +43,8 @@ class AppServiceProvider extends ServiceProvider
 
         // F-012: "last activity" is the last successful sign-in.
         Event::listen(Login::class, RecordLastLogin::class);
+
+        // F-009 B7: a successful database backup refreshes the health endpoint's `backup` check.
+        Event::listen(BackupWasSuccessful::class, fn () => Heartbeat::beat(Heartbeat::BACKUP));
     }
 }

@@ -98,17 +98,32 @@ Instead of `schedule:work` you may use a cron entry: `* * * * * cd /path/to/app 
 | `MEDIA_PUBLIC_DISK` / `MEDIA_PRIVATE_DISK` | Use an S3-compatible bucket instead of local storage (set the `AWS_*` variables). Payment evidence must stay on a private disk. |
 | `GA_MEASUREMENT_ID` | Optional Google Analytics 4 on the sign-up pages; off when empty. |
 
+## Health check
+
+`GET /up` returns `{"status":"ok","checks":{"database":"ok","cache":"ok","scheduler":"ok","queue":"ok"}}` and status
+200, or status 503 with `degraded` for a failing check. Point an uptime monitor at it: `scheduler` or `queue` turns
+`degraded` when the scheduler or worker has not run for 5 minutes — seat holds then stop being released.
+
 ## Backups
 
 Back up both of these every day and test a restore:
 
-- **The database**:
+- **The database.** Either set up the built-in daily backup (02:00 WIB, kept 14 daily + 8 weekly, encrypted, to any
+  S3-compatible bucket): set `BACKUP_ENABLED=true`, the `BACKUP_S3_*` variables, `BACKUP_ARCHIVE_PASSWORD` (keep it
+  safe — a backup cannot be opened without it) and `BACKUP_NOTIFICATION_EMAIL` for failure mails. It needs `pg_dump`
+  of your PostgreSQL version on the machine that runs the scheduler (the Docker image does not include it yet); `/up`
+  then also reports `backup`, degraded after 26 hours without a successful backup. Or dump it yourself:
 
   ```bash
   docker compose exec db pg_dump -U rakyt rakyt_booking > backup.sql
   ```
 
-- **Uploaded files**: the `storage` volume, or your bucket.
+  Restoring the built-in backup: [operations/restore.md](operations/restore.md).
+
+- **Uploaded files**: the `storage` volume, or your bucket (turn on versioning).
+
+- **Error tracking (optional):** set `SENTRY_LARAVEL_DSN` to send unhandled errors to Sentry, with personal data
+  scrubbed.
 
 ## Upgrading
 

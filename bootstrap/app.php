@@ -11,6 +11,7 @@ use App\Edition\Middleware\RequireInstallMode;
 use App\Http\Middleware\EnsureOnboardingFinished;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\PublicPages\Middleware\ResolvePublicOrganization;
+use App\Security\Console\RecoverAccountCommand;
 use App\Security\InertiaErrorResponse;
 use App\Security\Middleware\AssignRequestId;
 use App\Security\Middleware\NoReferrer;
@@ -29,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Sentry\Laravel\Integration;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -36,7 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
-        health: '/up',
     )
     ->withCommands([
         // F-010: platform-admin grant/revoke (constructor-injected services).
@@ -44,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         RevokePlatformAdminCommand::class,
         // F-018: first run of a self-hosted install.
         InstallCommand::class,
+        // F-009 B11c: staff-assisted account recovery.
+        RecoverAccountCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
@@ -109,6 +112,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // F-009 B1: unhandled exceptions go to Sentry when SENTRY_LARAVEL_DSN is set (scrubbed, ADR-0044).
+        Integration::handles($exceptions);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

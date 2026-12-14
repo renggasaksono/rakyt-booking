@@ -1,6 +1,9 @@
 <?php
 
 use App\Bookings\Jobs\ReleaseExpiredHolds;
+use App\Operations\HealthReport;
+use App\Operations\Heartbeat;
+use App\Operations\Jobs\QueueHeartbeat;
 use App\Trips\Jobs\CloseDeparturesPastDeadline;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -23,3 +26,19 @@ Artisan::command(ReleaseExpiredHolds::NAME, function (ReleaseExpiredHolds $relea
 
 // F-005 AC-24: every minute; never two runs at once (F-009 B4).
 Schedule::command(ReleaseExpiredHolds::NAME)->everyMinute()->withoutOverlapping()->onOneServer();
+
+/*
+| Operations (F-009 B3, B7, ADR-0044). The scheduler beats every minute and
+| hands the queue a job that beats when a worker runs it; `/up` reports either
+| one stale after 5 minutes. Times are UTC: 19:00 UTC = 02:00 WIB.
+*/
+Schedule::call(fn () => Heartbeat::beat(Heartbeat::SCHEDULER))->name('operations:scheduler-heartbeat')->everyMinute();
+
+Schedule::job(new QueueHeartbeat)->name('operations:queue-heartbeat')->everyMinute();
+
+Schedule::command('backup:run', ['--only-db'])->dailyAt('19:00')->onOneServer()->withoutOverlapping()
+    ->when(fn () => HealthReport::backupsEnabled());
+Schedule::command('backup:clean')->dailyAt('19:45')->onOneServer()->withoutOverlapping()
+    ->when(fn () => HealthReport::backupsEnabled());
+Schedule::command('backup:monitor')->dailyAt('20:00')->onOneServer()
+    ->when(fn () => HealthReport::backupsEnabled());

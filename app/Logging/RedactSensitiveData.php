@@ -167,6 +167,23 @@ class RedactSensitiveData implements ProcessorInterface
         return $e->getMessage();
     }
 
+    /**
+     * The same rules for text outside a log record (the error tracker, F-009 B1).
+     */
+    public function text(string $value): string
+    {
+        return $this->scrubString($value);
+    }
+
+    /**
+     * @param  array<mixed>  $values
+     * @return array<mixed>
+     */
+    public function data(array $values): array
+    {
+        return $this->scrubArray($values);
+    }
+
     private function scrubString(string $value): string
     {
         $value = preg_replace(self::URL_SECRET_PARAM_PATTERN, '$1'.self::REDACTED, $value) ?? $value;

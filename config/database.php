@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Daily backup (F-009 B7, ADR-0044): restorable into a database owned by another role.
+            'dump' => ['add_extra_option' => '--no-owner --no-privileges'],
             // ADR-0014: Laravel writes timestamps without an offset; the session
             // zone must be UTC or timestamptz columns shift by the server's zone.
             'timezone' => 'UTC',

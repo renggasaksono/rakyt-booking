@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\Onboarding\OnboardingController;
+use App\Http\Controllers\Operations\HealthController;
 use App\Http\Controllers\PublicPages\BookingController;
 use App\Http\Controllers\PublicPages\PublicPageController;
 use App\Http\Controllers\Settings\AccountController;
@@ -26,12 +27,25 @@ use App\Http\Controllers\Trips\BookingSettingsController;
 use App\Http\Controllers\Trips\TripController;
 use App\Http\Controllers\Trips\TripDepartureController;
 use App\Http\Controllers\Trips\TripPhotoController;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Tenancy\Middleware\ResolveCurrentOrganization;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+// Health endpoint for the uptime monitor (F-009 B2, B3, B6): `ok` / `degraded`
+// per check, 503 when degraded. No session, cookies or Inertia — it runs for
+// every poll.
+Route::get('/up', HealthController::class)->withoutMiddleware([
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+    AuthenticateSession::class,
+    ResolveCurrentOrganization::class,
+    HandleInertiaRequests::class,
+])->name('health');
 
 // `/` (F-018 A3, A5): core redirects by install mode; on rakyt.id the cloud
 // package rebinds HomeController to the marketing landing (F-017, ADR-0043).
