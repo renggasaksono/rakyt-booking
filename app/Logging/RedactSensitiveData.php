@@ -3,15 +3,21 @@
 namespace App\Logging;
 
 use App\Security\PhoneNumber;
+use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Pagination\AbstractCursorPaginator;
+use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Enumerable;
+use Illuminate\Support\Str;
 use JsonSerializable;
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 use PDOException;
 use Throwable;
+use UnitEnum;
 
 /**
  * Keeps secrets and personal data out of logs (F-009 A24, Data & rules "Logging & PII"):
@@ -25,12 +31,21 @@ class RedactSensitiveData implements ProcessorInterface
 {
     public const REDACTED = '[redacted]';
 
-    private const SECRET_KEY_PATTERN = '/password|passwd|passphrase|token|secret|signature|authorization|cookie|session|api[_-]?key/i';
+    private const SECRET_KEY_PATTERN = '/password|passwd|passphrase|token|secret|signature|authorization|cookie|session|api_?key|credential|private_?key|(^|_)(pwd|pass|pin|otp)($|_)/i';
 
     public const WITHHELD = '[pii]';
 
     /** Personal data that is never logged, whatever the value looks like. */
-    private const PII_KEY_PATTERN = '/(^|_)(name|email|account_number|account_holder|ktp|nik|address)$/i';
+    private const PII_KEY_PATTERN = '/(^|_)(name|fullname|nama|email|account_number|account_no|account_holder|bank_account|rekening|ktp|ktp_number|nik|nik_number|address|recipient|to)$/i';
+
+    /** Technical "…_name" keys that are not personal data (F-009 R18). */
+    private const TECHNICAL_NAME_PATTERN = '/^(queue|job|connection|table|route|channel|event|class|file|disk|column|app|host|mailer|guard|command|index|constraint|schema|cache|lock|scope|policy)_name$/i';
+
+    /** An email address anywhere in a string (F-009 R18); the domain is kept for debugging. */
+    private const EMAIL_PATTERN = '/[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/';
+
+    /** A bearer credential under any key (F-009 R21). */
+    private const BEARER_PATTERN = '/(Bearer\s+)[A-Za-z0-9._~+\/=-]+/i';
 
     private const PHONE_PATTERN = '/(?<![\d+])(?:\+?62|0)[\s-]?8(?:[\s-]?\d){7,11}(?!\d)/';
 
@@ -82,13 +97,17 @@ class RedactSensitiveData implements ProcessorInterface
     private function scrubArray(array $values): array
     {
         foreach ($values as $key => $value) {
-            if (is_string($key) && preg_match(self::SECRET_KEY_PATTERN, $key)) {
+            // camelCase, kebab-case and snake_case keys are matched alike (F-009 R18).
+            $normalized = is_string($key) ? str_replace(['-', ' '], '_', Str::snake($key)) : null;
+
+            if ($normalized !== null && preg_match(self::SECRET_KEY_PATTERN, $normalized)) {
                 $values[$key] = self::REDACTED;
 
                 continue;
             }
 
-            if (is_string($key) && preg_match(self::PII_KEY_PATTERN, $key) && $value !== null) {
+            if ($normalized !== null && $value !== null
+                && preg_match(self::PII_KEY_PATTERN, $normalized) && ! preg_match(self::TECHNICAL_NAME_PATTERN, $normalized)) {
                 $values[$key] = self::WITHHELD;
 
                 continue;
@@ -104,6 +123,11 @@ class RedactSensitiveData implements ProcessorInterface
     {
         return match (true) {
             $value instanceof Throwable => $this->scrubThrowable($value),
+            $value instanceof BackedEnum => $value->value,
+            $value instanceof UnitEnum => $value->name,
+            // Their array forms carry every attribute of every model; log the items (class + key) only (F-009 R18).
+            $value instanceof AbstractPaginator, $value instanceof AbstractCursorPaginator => $this->scrubArray($value->items()),
+            $value instanceof JsonResource => $this->scrubValue($value->resource),
             // Attributes hold names, emails and bank details; the key is enough to find the row.
             $value instanceof Model => ['model' => $value::class, 'key' => $value->getKey()],
             $value instanceof Enumerable => $this->scrubArray($value->all()),
@@ -190,6 +214,8 @@ class RedactSensitiveData implements ProcessorInterface
         $value = preg_replace(self::PRIVATE_MEDIA_PATH_PATTERN, self::REDACTED, $value) ?? $value;
         $value = preg_replace(self::BOOKING_TOKEN_PATH_PATTERN, '$1'.self::REDACTED, $value) ?? $value;
         $value = preg_replace(self::ENCODED_BOOKING_TOKEN_PATTERN, '$1'.self::REDACTED, $value) ?? $value;
+        $value = preg_replace(self::BEARER_PATTERN, '$1'.self::REDACTED, $value) ?? $value;
+        $value = preg_replace(self::EMAIL_PATTERN, self::WITHHELD.'@$1', $value) ?? $value;
 
         return preg_replace_callback(
             self::PHONE_PATTERN,

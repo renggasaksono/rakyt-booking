@@ -10,6 +10,8 @@ use App\Edition\Middleware\EnsureSignupOpen;
 use App\Edition\Middleware\RequireInstallMode;
 use App\Http\Middleware\EnsureOnboardingFinished;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Logging\RedactingLogManager;
+use App\Operations\Console\ProductionCheckCommand;
 use App\PublicPages\Middleware\ResolvePublicOrganization;
 use App\Security\Console\RecoverAccountCommand;
 use App\Security\InertiaErrorResponse;
@@ -34,7 +36,7 @@ use Sentry\Laravel\Integration;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -47,6 +49,8 @@ return Application::configure(basePath: dirname(__DIR__))
         InstallCommand::class,
         // F-009 B11c: staff-assisted account recovery.
         RecoverAccountCommand::class,
+        // F-009 C2: production configuration check.
+        ProductionCheckCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
@@ -130,3 +134,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Never send passwords or tokens back into the session as old input.
         $exceptions->dontFlash(SensitiveInput::FIELDS);
     })->create();
+
+// F-009 R9: Laravel's emergency logger takes no taps; ours redacts like every
+// channel. Bound here, before any provider can resolve and cache the logger.
+$app->singleton('log', fn ($app) => new RedactingLogManager($app));
+
+return $app;
