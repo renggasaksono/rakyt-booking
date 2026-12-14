@@ -27,11 +27,15 @@ class CrossOrganizationAccessGuardTest extends TestCase
     private const BYPASS_PATTERN = '/'
         .'acrossOrganizations\(|withoutGlobalScopes?\(|newQueryWithoutScopes?\(|newModelQuery\('
         .'|->toBase\(|->getQuery\(|->getConnection\(|->getPdo\('
-        .'|DB::(?!transaction|transactionLevel\(|beginTransaction\(|commit\(|rollBack\(|afterCommit\()\w+\('
+        .'|DB\s*::(?!transaction|transactionLevel\(|beginTransaction\(|commit\(|rollBack\(|afterCommit\()\w+\('
         .'|\b(app|resolve)\(\s*[\'"](db|db\.connection)[\'"]\s*\)|DatabaseManager'
         .'|->make\(\s*[\'"]db(\.connection)?[\'"]|App::make\(\s*[\'"]db|\[\s*[\'"]db(\.connection)?[\'"]\s*\]'
         .'|\bresolveConnection\(|ConnectionInterface|ConnectionResolverInterface|Illuminate\\\\Database\\\\Connection\b'
         .'|Facades\\\\DB\s+as\s'
+        // F-009 R13 (slice C).
+        .'|withoutGlobalScopesExcept\(|newQueryForRestoration\(|\bfromQuery\(|->getBaseQuery\(|->rawUpdate\('
+        .'|getConnectionResolver\(|->get\(\s*[\'"]db(\.connection)?[\'"]|Schema::(getConnection|connection)\('
+        .'|->getReadPdo\(|new\s+\\\\?PDO\b|Capsule\\\\Manager|\bDB\s+::|::hydrate\(|->hydrate\('
         .'/';
 
     /** The scope's own mechanism; reviewed with ADR-0021. */
@@ -86,6 +90,24 @@ class CrossOrganizationAccessGuardTest extends TestCase
             'public function __construct(ConnectionResolverInterface $resolver) {}',
             'public function handle(\\Illuminate\\Database\\Connection $db) {}',
             'Trip::resolveConnection()->table(\'trips\');',
+            // F-009 R13
+            'Trip::withoutGlobalScopesExcept([OtherScope::class]);',
+            '(new Trip)->newQueryForRestoration([1]);',
+            "Trip::fromQuery('select * from trips');",
+            '$query->getBaseQuery()->get();',
+            '$relation->rawUpdate([\'x\' => 1]);',
+            '$trip->getConnectionResolver()->connection();',
+            "app()->get('db')->table('trips');",
+            "\$this->app->get('db')->select('x');",
+            'Schema::getConnection()->table(\'trips\');',
+            "Schema::connection('pgsql')->getTables();",
+            '$connection->getReadPdo();',
+            "new PDO('pgsql:host=x');",
+            "new \\PDO('pgsql:host=x');",
+            'use Illuminate\\Database\\Capsule\\Manager as Capsule;',
+            "DB ::table('trips')->get();",
+            'Trip::hydrate($rows);',
+            '$trip->newQuery()->hydrate($rows);',
         ] as $code) {
             $this->assertMatchesRegularExpression(self::BYPASS_PATTERN, $code);
         }

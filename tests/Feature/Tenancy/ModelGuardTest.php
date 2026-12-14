@@ -8,6 +8,7 @@ use App\Policies\AuditEventPolicy;
 use App\Tenancy\BelongsToOrganization;
 use App\Tenancy\OrganizationOwnedPolicy;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -55,6 +56,22 @@ class ModelGuardTest extends TestCase
         }
 
         $this->assertGreaterThan(0, $checked);
+    }
+
+    /**
+     * F-009 R10: ExistsInCurrentOrganization ignores soft deletes. No model
+     * soft-deletes in P0; the first one must add a `whereNull('deleted_at')`
+     * option to the rule (and its tests) before this guard is relaxed.
+     */
+    public function test_r10_no_model_soft_deletes_until_the_exists_rule_handles_it(): void
+    {
+        $softDeleting = collect(glob(app_path('Models/*.php')))
+            ->map(fn (string $path) => 'App\\Models\\'.basename($path, '.php'))
+            ->filter(fn (string $class) => in_array(SoftDeletes::class, class_uses_recursive($class), true))
+            ->values()
+            ->all();
+
+        $this->assertSame([], $softDeleting, 'Handle F-009 R10 (soft deletes in ExistsInCurrentOrganization) before soft-deleting a model.');
     }
 
     public function test_the_tenant_model_itself_has_a_policy(): void

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Logging;
 
+use App\Bookings\BookingStatus;
 use App\Logging\RedactLogs;
 use App\Logging\RedactSensitiveData;
 use App\Logging\UseJsonFormat;
@@ -9,6 +10,8 @@ use App\Models\User;
 use DateTimeImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -188,6 +191,102 @@ class StructuredLoggingTest extends TestCase
 
         $this->assertStringNotContainsString('rahasia-di-trace', json_encode($record->context));
         $this->assertIsList($record->context['exception']['trace']);
+    }
+
+    public function test_r18_pii_keys_in_any_case_style_are_withheld_and_technical_names_kept(): void
+    {
+        $record = $this->redact('x', [
+            'customerName' => 'Budi Santoso',
+            'firstName' => 'Budi',
+            'full-name' => 'Budi Santoso',
+            'fullname' => 'Budi Santoso',
+            'nama' => 'Budi',
+            'bank_account' => '1234567890',
+            'account_no' => '1234567890',
+            'nomor_rekening' => '1234567890',
+            'ktp_number' => '3171',
+            'nik_number' => '3171',
+            'to' => 'budi@example.com',
+            'recipient' => 'budi@example.com',
+            'queue_name' => 'default',
+            'job_name' => 'GenerateTripPhotoVariants',
+            'connection_name' => 'pgsql',
+            'table_name' => 'bookings',
+        ]);
+
+        foreach (['customerName', 'firstName', 'full-name', 'fullname', 'nama', 'bank_account', 'account_no', 'nomor_rekening', 'ktp_number', 'nik_number', 'to', 'recipient'] as $key) {
+            $this->assertSame(RedactSensitiveData::WITHHELD, $record->context[$key], $key);
+        }
+
+        $this->assertSame('default', $record->context['queue_name']);
+        $this->assertSame('GenerateTripPhotoVariants', $record->context['job_name']);
+        $this->assertSame('pgsql', $record->context['connection_name']);
+        $this->assertSame('bookings', $record->context['table_name']);
+    }
+
+    public function test_r18_emails_in_values_are_withheld_keeping_the_domain(): void
+    {
+        $record = $this->redact('Reset sent to budi.s@example.com', ['note' => 'cc siti@rakyt.test please']);
+
+        $this->assertSame('Reset sent to [pii]@example.com', $record->message);
+        $this->assertSame('cc [pii]@rakyt.test please', $record->context['note']);
+    }
+
+    public function test_r18_paginators_resources_and_enums_log_without_attributes(): void
+    {
+        $user = User::factory()->make(['id' => 7, 'name' => 'Budi Santoso', 'email' => 'budi@example.com']);
+        $paginator = new LengthAwarePaginator([$user], 1, 15);
+        $resource = new JsonResource($user);
+
+        $record = $this->redact('x', [
+            'page' => $paginator,
+            'resource' => $resource,
+            'status' => BookingStatus::AwaitingPayment,
+        ]);
+
+        $this->assertSame([['model' => User::class, 'key' => 7]], $record->context['page']);
+        $this->assertSame(['model' => User::class, 'key' => 7], $record->context['resource']);
+        $this->assertSame('awaiting_payment', $record->context['status']);
+        $this->assertStringNotContainsString('Budi', json_encode($record->context));
+    }
+
+    public function test_r21_more_secret_keys_and_bearer_values_are_redacted(): void
+    {
+        $record = $this->redact('Calling with Bearer abc.DEF-123_xyz', [
+            'pwd' => 'x', 'pass' => 'x', 'pin' => '1234', 'otp' => '123456', 'credentials' => ['k' => 'v'],
+            'private_key' => '-----BEGIN', 'privateKey' => '-----BEGIN', 'admin_pin' => '1',
+            'header' => 'Bearer s3cr3t-value',
+            // Not secrets: whole words that merely contain "pass" or "pin".
+            'passenger_count' => 3, 'shipping' => 'free',
+        ]);
+
+        foreach (['pwd', 'pass', 'pin', 'otp', 'credentials', 'private_key', 'privateKey', 'admin_pin'] as $key) {
+            $this->assertSame(RedactSensitiveData::REDACTED, $record->context[$key], $key);
+        }
+
+        $this->assertSame('Bearer [redacted]', $record->context['header']);
+        $this->assertSame('Calling with Bearer [redacted]', $record->message);
+        $this->assertSame(3, $record->context['passenger_count']);
+        $this->assertSame('free', $record->context['shipping']);
+    }
+
+    public function test_r9_the_emergency_logger_redacts_too(): void
+    {
+        $path = storage_path('framework/testing/emergency-'.uniqid().'.log');
+        config([
+            'logging.channels.emergency.path' => $path,
+            'logging.channels.broken' => ['driver' => 'no-such-driver'],
+        ]);
+
+        // A channel that cannot be built falls back to the emergency logger.
+        Log::channel('broken')->warning('Login for 081234567890', ['password' => 'rahasia-darurat']);
+
+        $written = (string) file_get_contents($path);
+        @unlink($path);
+
+        $this->assertStringContainsString('Login for', $written);
+        $this->assertStringNotContainsString('rahasia-darurat', $written);
+        $this->assertStringNotContainsString('081234567890', $written);
     }
 
     public function test_ac_a24_every_log_channel_redacts(): void

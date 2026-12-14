@@ -6,6 +6,8 @@ use App\Tenancy\Exceptions\BulkWriteBypassesTenancy;
 use App\Tenancy\Exceptions\MissingOrganizationContext;
 use App\Tenancy\Exceptions\OrganizationIdImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use InvalidArgumentException;
 
 /**
  * Query builder for organization-scoped models (ADR-0021).
@@ -41,6 +43,11 @@ class TenantBuilder extends Builder
 
     public function insertGetId(array $values, $sequence = null)
     {
+        // F-009 R22: an empty row would be inserted holding only organization_id.
+        if ($values === []) {
+            throw new InvalidArgumentException('insertGetId() needs at least one column.');
+        }
+
         return $this->toBase()->insertGetId($this->withOrganization([$values])[0], $sequence);
     }
 
@@ -55,6 +62,11 @@ class TenantBuilder extends Builder
 
     public function insertOrIgnoreReturning(array $values, ...$arguments)
     {
+        // F-009 R22: a no-op like insert([]), not an organization-only row.
+        if ($values === []) {
+            return new Collection;
+        }
+
         return $this->toBase()->insertOrIgnoreReturning($this->withOrganization($values), ...$arguments);
     }
 

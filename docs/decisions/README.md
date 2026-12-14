@@ -54,3 +54,4 @@ Architecture & product decision records. Short, append-only, numbered.
 | [0042](0042-admin-overview-counts.md) | Admin overview — live grouped counts, a trips status index, published trips open the sellers that publish one | accepted | 2026-10-28 |
 | [0043](0043-open-core-edition.md) | Open-core edition — AGPL core, private cloud package, single/multi install mode | proposed | 2026-12-13 |
 | [0044](0044-operations-implementation.md) | Operations implementation — health endpoint, heartbeats, Sentry scrubbing, in-app backups | proposed | 2026-12-13 |
+| [0045](0045-hardening-choices.md) | Hardening choices — route sweep as coverage proof, trusted proxies, production check, log redaction | proposed | 2026-12-14 |

@@ -154,6 +154,14 @@ class OrganizationScopingTest extends TestCase
             $this->assertTrue(ProbeNote::query()->insert([]));
             $this->assertSame(0, ProbeNote::query()->insertOrIgnore([]));
             $this->assertSame(0, ProbeNote::query()->upsert([], ['organization_id', 'slug']));
+            // F-009 R22: no organization-only row either.
+            $this->assertCount(0, ProbeNote::query()->insertOrIgnoreReturning([], ['id'], ['id']));
+
+            try {
+                ProbeNote::query()->insertGetId([]);
+                $this->fail('insertGetId([]) must refuse.');
+            } catch (\InvalidArgumentException) {
+            }
         });
 
         $this->assertDatabaseCount('probe_notes', 0);

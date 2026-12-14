@@ -5,8 +5,8 @@ status: in-progress
 priority: P0
 roadmap: mvp-weeks-2-6
 mockups: []
-decisions: ["0002", "0003", "0004", "0006", "0007", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0020", "0021", "0044"]
-updated: 2026-12-13
+decisions: ["0002", "0003", "0004", "0006", "0007", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0020", "0021", "0044", "0045"]
+updated: 2026-12-14
 ---
 
 # F-009 · Tenancy, security & operations baseline
@@ -78,12 +78,15 @@ Tags: **(auto)** = automated test in CI · **(ops)** = verified by a rehearsal o
 - [x] **A6 (auto) Schema guard:** Given the full migration set, when the guard test runs, then every table has a non-null, indexed, foreign-keyed `organization_id`, except tables on an explicit allowlist in the test (e.g. `users`, `organizations`, `sessions`, `jobs`, `failed_jobs`, `cache`, `migrations`, `password_reset_tokens`, framework tables). Adding a table without either is a failing test.
 - [x] **A7 (auto) Model guard:** every Eloquent model whose table has `organization_id` uses the scoping trait and has a registered policy; otherwise the test fails.
 - [x] **A8 (auto)** Given a queued job or scheduled command acts on seller data, when it runs without a signed-in user, then it either (a) receives an explicit `organization_id` and scopes to it, or (b) is on a reviewed allowlist of system jobs that deliberately query across organizations (hold expiry, deadline closing) and only touches the columns it needs. A test asserts the allowlist is exactly what is expected.
-- [ ] **A8a (auto)** Given the admin panel (F-010–F-015, ADR-0011), then cross-organization reads happen only in admin-module query classes behind the `platform-admin` gate; seller-facing scopes and policies are unchanged, and every seller cross-tenant test stays green with the admin module installed.
-- [ ] **A9 (auto) Harness:** a reusable cross-tenant test helper exists (two orgs, two owners, factories) that a feature test can call with a resource name and its routes to assert A2/A3. F-001, F-003, F-004, F-005, F-006, F-007 each use it for their resources.
+- [x] **A8a (auto)** Given the admin panel (F-010–F-015, ADR-0011), then cross-organization reads happen only in admin-module query classes behind the `platform-admin` gate; seller-facing scopes and policies are unchanged, and every seller cross-tenant test stays green with the admin module installed.
+  *Done (re-checked in C1, 2026-12-14):* cross-organization reads live only in `app/Admin/Queries` behind the `platform-admin` gate (F-010–F-015); the bypass guard enforces it.
+- [x] **A9 (auto) Harness:** a reusable cross-tenant test helper exists (two orgs, two owners, factories) that a feature test can call with a resource name and its routes to assert A2/A3. F-001, F-003, F-004, F-005, F-006, F-007 each use it for their resources.
+  *Done (C1):* `InteractsWithTenants` is used by F-001, F-003–F-007 and the admin features (78 test files), plus the route sweep.
 
 ### Slice A — Audit events
 
-- [ ] **A10 (auto)** Given any action in the "Audited actions" table below, when it succeeds, then exactly one `audit_events` row is written **in the same DB transaction** as the change, with `organization_id`, actor (type + id), action, subject (type + id), `before` and `after` values of the changed fields, and `created_at` (UTC). If the change rolls back, no audit row exists. *Writer built and tested (`AuditLog`); ticks when each action's owning feature has its audit test — re-checked in C1.*
+- [x] **A10 (auto)** Given any action in the "Audited actions" table below, when it succeeds, then exactly one `audit_events` row is written **in the same DB transaction** as the change, with `organization_id`, actor (type + id), action, subject (type + id), `before` and `after` values of the changed fields, and `created_at` (UTC). If the change rolls back, no audit row exists. *Writer built and tested (`AuditLog`); ticks when each action's owning feature has its audit test — re-checked in C1.*
+  *Done (C1, 2026-12-14):* every P0 action in the table below is recorded in its change's transaction and asserted by a test; three listed actions have no P0 trigger (marked there).
 - [x] **A11 (auto)** Given a system process changes data (hold expiry, deadline auto-close), then the audit row has actor type `system` and names the job. *`Actor::system()` built and tested; ticks with the hold-expiry (F-005) and auto-close (F-003) jobs.* Done 2026-10-18 with the F-003 auto-close command (`departures:close-past-deadline`, allowlisted); F-005's hold expiry does the same (`bookings:release-expired-holds`, allowlisted, 2026-10-19).
 - [x] **A12 (auto)** Given an existing audit event, when application code attempts to update or delete it, then the attempt throws; deleting the audited subject does not delete its audit events.
 - [x] **A13 (auto)** Audit events are tenant-scoped like any other seller-owned record: Org A cannot read Org B's events (covered by A6/A7/A9).
@@ -105,8 +108,10 @@ Tags: **(auto)** = automated test in CI · **(ops)** = verified by a rehearsal o
 Media rules follow ADR-0015 (accepted); if it changes limits or formats, ADR-0015 wins over the numbers below.
 
 - [x] **A19 (auto)** Uploaded files are stored under `org/{organization public_id}/…` (ADR-0015) with random (UUID) file names; the original file name is never used as the path.
-- [ ] **A20 (auto)** Payment evidence is stored on a private disk. Given Org A's owner, when they open evidence for their own booking, then it is served (stream or temporary signed URL, TTL ≤ 5 min) after a policy check; given Org B's owner or an anonymous user with the storage path or an expired URL, then they get 403/404.
-- [ ] **A21 (auto)** Given a customer, when they open their own evidence via their booking access token (ADR-0017), then it is served; with another booking's token, it is not.
+- [x] **A20 (auto)** Payment evidence is stored on a private disk. Given Org A's owner, when they open evidence for their own booking, then it is served (stream or temporary signed URL, TTL ≤ 5 min) after a policy check; given Org B's owner or an anonymous user with the storage path or an expired URL, then they get 403/404.
+  *Done in F-006 (AC-27…AC-31).*
+- [x] **A21 (auto)** Given a customer, when they open their own evidence via their booking access token (ADR-0017), then it is served; with another booking's token, it is not.
+  *Done in F-006 (AC-27…AC-31).*
 - [x] **A22 (auto)** Uploads are validated server-side by detected MIME type (not extension) and size (evidence: JPEG/PNG/WebP/HEIC ≤ 5 MB per F-006); public trip photos are re-encoded so EXIF metadata (incl. GPS) is stripped.
 
 ### Slice A — Secrets & logs
@@ -154,9 +159,27 @@ Operations follow ADR-0016.
 
 ### Slice C — Hardening (week 6)
 
-- [ ] **C1** A review lists every seller-owned resource and route shipped in P0 (at least: organizations profile, organization members, trips, trip media, departures, bookings, date requests, payment instructions, payment records, payment evidence, audit events) and confirms each has a policy and a passing cross-tenant test (A2/A3, plus A5 for public routes). Gaps are launch-blocking.
+- [x] **C1** A review lists every seller-owned resource and route shipped in P0 (at least: organizations profile, organization members, trips, trip media, departures, bookings, date requests, payment instructions, payment records, payment evidence, audit events) and confirms each has a policy and a passing cross-tenant test (A2/A3, plus A5 for public routes). Gaps are launch-blocking.
+  *Done 2026-12-14.* `ModelGuardTest` (A7) proves every tenant model has a 404 policy; `SellerRouteCrossTenantSweepTest` requests **every** seller route that takes an id as another organization's owner (A's ids, and B's own trip with A's child for nested routes) and asserts 404 with nothing written — a new route with a parameter fails until it is swept or classified. Review:
+
+  | Resource | Model · policy | Cross-tenant coverage |
+  |---|---|---|
+  | Organization profile | `Organization` · `OrganizationPolicy` | No id in any URL: always the session's organization (`CurrentOrganizationResolutionTest`, `ProfileTest`); public pages by slug (A5, F-002) |
+  | Organization members | `OrganizationMember` · `OrganizationMemberPolicy` | No member routes in P0 (one owner); membership resolution `CurrentOrganizationResolutionTest`, scoping `OrganizationScopingTest` |
+  | Trips | `Trip` · `TripPolicy` | Sweep (10 routes), `TripTenantIsolationTest`, A3 `UniqueInCurrentOrganizationTest` |
+  | Trip media | `TripPhoto` · `TripPhotoPolicy` | Sweep (incl. a foreign photo under the intruder's own trip), `TripTenantIsolationTest`, `TripPhotoTest` |
+  | Departures | `TripDeparture` · `TripDeparturePolicy` | Sweep (incl. a foreign departure under the intruder's own trip), `TripTenantIsolationTest`, `DepartureTest` |
+  | Bookings | `Booking` · `BookingPolicy` | Sweep (6 routes), `DashboardTenancyTest`, `SellerPagesTest`; customer token pages `PaymentTenancyTest` (A5/A21) |
+  | Date requests | — | Not a record in P0: F-004 is a WhatsApp handoff (no table) |
+  | Payment instructions | `PaymentMethod` · `PaymentMethodPolicy` | No id in URLs (session organization); `PaymentMethodsTest`, `PaymentTenancyTest` |
+  | Payment records & evidence | `PaymentRecord` · `PaymentRecordPolicy` | Sweep (evidence, confirm, reject), `PaymentTenancyTest` (every payment route, A20/A21) |
+  | Audit events | `AuditEvent` · `AuditEventPolicy` (deny) | Sellers never read them (Q7); admin-only reads in `AuditEventQueries` (guard test) |
+
+  No gaps found.
 - [ ] **C2** Production config check passes: `APP_ENV=production`, `APP_DEBUG=false`, HTTPS enforced, trusted proxies configured so rate limits see real client IPs.
+  *Code built 2026-12-14:* `php artisan rakyt:production-check` fails on unsafe settings (env, debug, HTTPS URL and cookie, public host, sync queue, array cache/session, log mailer) and warns on server-dependent ones (trusted proxies, log level, Sentry, backups) — `ProductionCheckTest`. `TRUSTED_PROXIES` (`config/trustedproxy.php`) lets rate limits see real client IPs behind a proxy (R8). Ticks when the command passes on production ([setup-checklist.md §0](../operations/setup-checklist.md)).
 - [ ] **C3** Second restore rehearsal (B8) done and recorded.
+  *Ops:* rehearsal log in [restore.md](../operations/restore.md).
 
 ## Data & rules
 
@@ -195,12 +218,12 @@ Slice A creates the minimal `organizations` (id, timestamps, plus whatever F-001
 
 | Area | Actions |
 |---|---|
-| Bookings | `booking.created`, `booking.status_changed`, `booking.hold_expired` (system), `booking.cancelled` (seller, F-007) |
-| Payments | `payment.evidence_uploaded`, `payment.verified`, `payment.rejected`, `payment_record.amount_changed` |
+| Bookings | `booking.created`, `booking.hold_expired` (system), `booking.cancelled` (seller, F-007). `booking.status_changed`: no P0 trigger — every status change has its own event (`payment.evidence_uploaded`, `payment.confirmed`, `payment.rejected`, `booking.cancelled`, `booking.hold_expired`) |
+| Payments | `payment.evidence_uploaded`, `payment.confirmed` (was `payment.verified`, ADR-0031), `payment.rejected`. `payment_record.amount_changed`: no P0 trigger — the amount due is always the booking total (deposits P1, F-006 Q3) |
 | Departures | `departure.created`, `departure.price_changed`, `departure.capacity_changed`, `departure.status_changed` (incl. auto-close by deadline, system), `departure.deleted` |
 | Trips | `trip.base_price_changed`, `trip.published`, `trip.unpublished` |
 | Payment instructions | `payment_instructions.changed` (bank / e-wallet / QRIS details, before/after) — high risk: a hijacked account could redirect customer payments |
-| Organization | `organization.slug_changed`, `organization.member_added`, `organization.member_removed` |
+| Organization | `organization.slug_changed`. `organization.member_added` / `member_removed`: no P0 trigger — one owner per organization, no member management yet |
 | Auth | `auth.password_reset`, `auth.password_changed`, `auth.email_changed`, `auth.account_recovered` |
 
 Retention: kept indefinitely in P0. Not shown in seller UI in P0 (Q7).
@@ -276,15 +299,7 @@ Primitives are exercised by a test-only resource (`tests/Fixtures/Tenancy/ProbeN
 | JSON logs + redaction | `app/Logging/`, `json` channel in `config/logging.php` |
 | CI (PostgreSQL 17, Pint, ESLint, build, audits, gitleaks) | `.github/workflows/ci.yml` |
 
-**Still open in slice A** (each ticks when the named feature lands):
-
-- **A8a** admin queries — the bypass guard already permits only `app/Admin/Queries`; the `platform-admin` gate comes with F-010.
-- **A9** harness exists and is proven on the probe resource; ticks when F-001, F-003–F-007 use it for their resources.
-- **A15a** reset enumeration — the reset screen is F-001 (A7 there); the `password-reset` limiter is ready.
-- **A20 / A21** — private disk and ≤ 5-minute signed URLs are built and tested; the policy/token check that issues them comes with payment evidence (F-006).
-
-- **A10** — audit writer is built; each audited action ticks with its owning feature (F-003's trip/departure events are done). A11 done with the F-003 auto-close job.
-- **A14b** — the form-side display of the rate-limit message (F-001).
+**Still open in slice A:** none — A8a, A9, A10, A15a, A20, A21 closed with their features and re-checked in C1 (2026-12-14).
 
 **Decisions taken while building:**
 
@@ -302,27 +317,27 @@ Primitives are exercised by a test-only resource (`tests/Fixtures/Tenancy/ProbeN
 **Review follow-ups** (from the 2026-10-17 and 2026-10-18 reviews, the last an exhaustive pass over every builder and model write path; each is also noted in its owning spec):
 
 - [x] **R1** Empty phone/email collapses everyone into one rate-limit bucket (`booking-phone:`); return `Limit::none()` for an empty key (the IP limit still applies) and fail loudly if `evidence-upload` has no `token` route parameter. — before F-005. *Done 2026-10-19 (F-005): an empty or unparseable phone adds no phone limit (only the IP limit); `evidence-upload` throws without a `{token}` parameter (`RateLimitTest`).*
-- [ ] **R2** The local `private` disk's `serve => true` also registers a signed `PUT /storage/{path}` upload route; before A20, stream evidence from an authorised controller (`serve => false`) or ban `temporaryUploadUrl()` with a guard test. — F-006.
+- [x] **R2** The local `private` disk's `serve => true` also registers a signed `PUT /storage/{path}` upload route; before A20, stream evidence from an authorised controller (`serve => false`) or ban `temporaryUploadUrl()` with a guard test. — F-006. *Done in F-006 (AC-31).*
 - [x] **R3** Cap pixel dimensions for public photos (`dimensions:max_width,max_height` or a `getimagesize` check) before GD decodes them. — F-001/F-003 photo upload. Done 2026-10-18, corrected after review B1: `UploadRules::tripPhoto()` reads the header and refuses > 8 000 px per side or more pixels than the memory budget allows (`App\Media\PhotoBudget`: 320 MB, 8 B/px, 96 MB headroom → 29 MP). Uploads and the variants job raise `memory_limit` to the budget. `PhotoMemoryBudgetTest` processes a cap-sized image under that limit (ADR-0022 §5).
 - [x] **R4** `AuditLog` should throw when the subject's organization differs from the current one (the trait silently overrides it), and resolve a `User` subject through its membership so `auth.password_reset` works for a guest. — F-001 (reset flow). Done 2026-10-18 (`AuditSubjectOrganizationTest`); a user with no organization yet is not audited (F-001 Q17).
 - [x] **R5** Query-builder writes: done 2026-10-18 via `TenantBuilder` — bulk inserts get the organization rule; upserts must include `organization_id` in the conflict target and never update it; `insertUsing`, `updateOrInsert`, `updateFrom` and `truncate` are refused; updates/increments cannot touch `organization_id`; `forceDelete()` and "remove all scopes" keep the organization scope. Covered by conflict-based cross-tenant tests.
-- [ ] **R6** `DatabaseSeeder` uses `WithoutModelEvents`, which disables the tenancy and audit hooks; drop it when seeders are written.
+- [x] **R6** `DatabaseSeeder` uses `WithoutModelEvents`, which disables the tenancy and audit hooks; drop it when seeders are written. *Done: `DatabaseSeeder` does not use `WithoutModelEvents` (its docblock says why).*
 - [x] **R7** Inertia visits that hit 409/419/429 HTML pages show them in Inertia's error modal; add an Inertia-aware renderer with F-001. Done 2026-10-18: `App\Security\InertiaErrorResponse` renders an Inertia `Error` page with the status; an expired form (419) goes back with a notice (`InertiaErrorResponseTest`).
-- [ ] **R8** Rate limits use `$request->ip()`; configure trusted proxies with hosting (C2).
-- [ ] **R9** Laravel's `emergency` logger (used only when a configured log channel cannot be built) takes no taps, so it is not redacted. Accept, or wrap it, at slice C.
-- [ ] **R10** `ExistsInCurrentOrganization` ignores soft deletes; add a `whereNull('deleted_at')` option when the first soft-deleting model arrives.
+- [x] **R8** Rate limits use `$request->ip()`; configure trusted proxies with hosting (C2). *Done 2026-12-14 (C2):* `TRUSTED_PROXIES`; `ProductionCheckTest::test_r8_*`.
+- [x] **R9** Laravel's `emergency` logger (used only when a configured log channel cannot be built) takes no taps, so it is not redacted. Accept, or wrap it, at slice C. *Done 2026-12-14:* `App\Logging\RedactingLogManager` (bound in `bootstrap/app.php`) redacts the emergency logger; `StructuredLoggingTest::test_r9_*`.
+- [ ] **R10** `ExistsInCurrentOrganization` ignores soft deletes; add a `whereNull('deleted_at')` option when the first soft-deleting model arrives. *Guarded 2026-12-14: no model soft-deletes in P0; `ModelGuardTest::test_r10_*` fails when the first one does.*
 - [x] **R11** Models built by hand or hydrated from unscoped queries saved, deleted and reloaded by bare id. Done 2026-10-18: key queries (`setKeysForSaveQuery` / `setKeysForSelectQuery`) also match `organization_id` (current organization, else the row's own).
 - [x] **R12** `Relation::rawUpdate()` / `touch()` removed every scope. Done 2026-10-18: `withoutGlobalScopes()` without arguments keeps `OrganizationScope`.
-- [ ] **R13** Bypass guard patterns still missing: `withoutGlobalScopesExcept(`, `newQueryForRestoration(`, `fromQuery(`, `->getBaseQuery(`, `->rawUpdate(`, `getConnectionResolver(`, `app()->get('db')` / `$this->app->get('db')`, `Schema::getConnection(` / `Schema::connection(`, `->getReadPdo(`, `new PDO(`, `Capsule\Manager`, `DB ::`; flag `forceDelete(` and `hydrate(` for review. — F-009, slice C at the latest.
+- [x] **R13** Bypass guard patterns still missing: `withoutGlobalScopesExcept(`, `newQueryForRestoration(`, `fromQuery(`, `->getBaseQuery(`, `->rawUpdate(`, `getConnectionResolver(`, `app()->get('db')` / `$this->app->get('db')`, `Schema::getConnection(` / `Schema::connection(`, `->getReadPdo(`, `new PDO(`, `Capsule\Manager`, `DB ::`; flag `forceDelete(` and `hydrate(` for review. — F-009, slice C at the latest. *Done 2026-12-14:* every pattern added with a self-test; `forceDelete()` is not flagged because R11 scopes it and `TenantBuilder` is a mechanism file.
 - [x] **R14** Bare `exists:`, `Rule::exists` and `Rule::unique` are not org-scoped (A3 risk, existence oracle). Add `UniqueInCurrentOrganization` (first use: trip slug) and flag the bare rules in the guard. — F-003. Done 2026-10-18: the rule queries through the model (scoped, fails closed); the guard test fails on bare `exists:`/`unique:`/`Rule::exists`/`Rule::unique`.
 - [x] **R15** A `withTrashed()` route with a non-numeric id is a 500; override `resolveSoftDeletableRouteBinding` with the `IntegerKey` check. — first soft-deleting model (F-003/F-005). Done 2026-10-18 in `BelongsToOrganization` (`App\Tenancy\RouteKey`), tested on the probe model.
 - [x] **R16** A `scopeBindings()` child route with a non-numeric id is a 500; override `resolveChildRouteBinding` with the `IntegerKey` check. — F-003 nested routes. Done 2026-10-18 (also the soft-deletable child variant); non-integer keys must be short, valid UTF-8 without NUL bytes.
-- [ ] **R17** `SerializesModels` restores relations without an organization context, so they come back empty (silent data loss, not a leak). Pass ids, or `#[WithoutRelations]` and load inside `handle()` under `ScopedToOrganization`. — first queued job (F-005/F-008). *(F-005 queues nothing: the expiry command runs synchronously, 2026-10-19.)*
-- [ ] **R18** A24 polish: PII keys the pattern misses (camelCase `customerName`/`firstName`, `full-name`, `fullname`, `nama`, `bank_account`, `account_no`, `nomor_rekening`, `ktp_number`, `nik_number`); emails in values and under neutral keys (`to`, `recipient`); paginators and `JsonResource` bypass class + key (unwrap `items()` / `resource`); over-redaction of `queue_name`, `job_name`, `connection_name`, `table_name`; backed enums should log `->value`. — F-009.
-- [ ] **R19** S3 presigned URL parameters (`X-Amz-Signature`, `X-Amz-Security-Token`, `X-Amz-Credential`) are not redacted. — F-006, before the private disk moves to S3.
+- [x] **R17** `SerializesModels` restores relations without an organization context, so they come back empty (silent data loss, not a leak). Pass ids, or `#[WithoutRelations]` and load inside `handle()` under `ScopedToOrganization`. — first queued job (F-005/F-008). *(F-005 queues nothing: the expiry command runs synchronously, 2026-10-19.)* *Done 2026-12-14:* `QueuedJobGuardTest` — queued classes hold typed ids, never models or collections (the photo job already passed ids).
+- [x] **R18** A24 polish: PII keys the pattern misses (camelCase `customerName`/`firstName`, `full-name`, `fullname`, `nama`, `bank_account`, `account_no`, `nomor_rekening`, `ktp_number`, `nik_number`); emails in values and under neutral keys (`to`, `recipient`); paginators and `JsonResource` bypass class + key (unwrap `items()` / `resource`); over-redaction of `queue_name`, `job_name`, `connection_name`, `table_name`; backed enums should log `->value`. — F-009. *Done 2026-12-14:* keys match in any case style; `fullname`, `nama`, `bank_account`, `account_no`, `nomor_rekening`, `ktp_number`, `nik_number`, `to`, `recipient` withheld; emails in any string become `[pii]@domain`; paginators and `JsonResource` log items as class + key; technical `…_name` keys kept; enums log their value.
+- [x] **R19** S3 presigned URL parameters (`X-Amz-Signature`, `X-Amz-Security-Token`, `X-Amz-Credential`) are not redacted. — F-006, before the private disk moves to S3. *Done in F-006 (AC-30).*
 - [x] **R20** The booking access token in the `/b/{token}` path is not redacted in logs. — F-005. *(F-005 planning, 2026-10-19: the path is `/{slug}/pesanan/{token}` per ADR-0027, accepted; F-005 AC-40.)* *Done 2026-10-19: `RedactSensitiveData` redacts the segment after `/pesanan/` (JSON-escaped too); session payloads are encrypted by default, so the booking-page URL stored in `sessions` does not expose the token (ADR-0028 §1).*
-- [ ] **R21** Secret keys the pattern misses: `pwd`, `pass`, `pin`, `otp`, `credentials`, `private_key`, and `Bearer …` values under neutral keys. — F-009.
-- [ ] **R22** `insertGetId([])` and `insertOrIgnoreReturning([])` build an organization-only row while `insert([])` is a no-op; make them consistent. — F-009 (nit).
+- [x] **R21** Secret keys the pattern misses: `pwd`, `pass`, `pin`, `otp`, `credentials`, `private_key`, and `Bearer …` values under neutral keys. — F-009. *Done 2026-12-14:* `pwd`, `pass`, `pin`, `otp` (whole key segments), `credential(s)`, `private_key` redacted; `Bearer …` redacted in any string.
+- [x] **R22** `insertGetId([])` and `insertOrIgnoreReturning([])` build an organization-only row while `insert([])` is a no-op; make them consistent. — F-009 (nit). *Done 2026-12-14:* `insertOrIgnoreReturning([])` returns an empty collection; `insertGetId([])` throws.
 
 ## Readiness
 
@@ -361,3 +376,4 @@ Q2–Q5 have recommended defaults (most are captured in ADR-0016 and ADR-0018). 
 - 2026-10-19 — F-002 build: A5 done (public 404s from the slug context). Non-UTF-8 paths are now a 404 app-wide (ADR-0025 §2); the 429 page links home too
 - 2026-10-19 — F-005 built: R1 and R20 done; A5 booking case, A10 for `booking.created` / `booking.hold_expired` and A11 for the hold-expiry job covered by F-005 tests; R17 not triggered (no queued job)
 - 2026-12-13 — slice B code built (`feat/F-009-ops-baseline`, ADR-0044 proposed): `/up` health endpoint with scheduler/queue/backup heartbeats, Sentry with scrubbing, in-app daily backups (`spatie/laravel-backup`), `account:recover`; runbooks in `docs/operations/`. B4, B5, B11, B11b, B11c, B12 ticked; B1–B3, B6–B10 wait on the server checks in `docs/operations/setup-checklist.md` and the restore rehearsal
+- 2026-12-14 — slice C code built (`feat/F-009-hardening`, ADR-0045 proposed): C1 coverage review with the seller-route sweep (no gaps), `rakyt:production-check` and `TRUSTED_PROXIES` (C2), R8, R9, R13, R17, R18, R21, R22, R10 guarded; stale ticks fixed (A8a, A9, A10, A20, A21, R2, R6, R19); audited-actions table matches the P0 triggers. C2 and C3 wait on production
