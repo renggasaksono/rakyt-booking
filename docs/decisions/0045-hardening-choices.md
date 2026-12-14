@@ -1,7 +1,7 @@
 ---
 id: 0045
 title: Hardening choices — route sweep as coverage proof, trusted proxies, production check, log redaction
-status: proposed
+status: accepted
 date: 2026-12-14
 deciders: [Rengga]
 related: [F-009, ADR-0016, ADR-0021, ADR-0044]

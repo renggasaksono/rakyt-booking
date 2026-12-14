@@ -82,7 +82,7 @@ a plugin system, white-label theming, a web-based installer, one-click hosting t
 
 ### Slice C — launch
 
-- [ ] **C1** ADR-0043 accepted; licence and CLA choices confirmed.
+- [x] **C1** ADR-0043 accepted; licence and CLA choices confirmed. *(2026-12-14, Rengga: AGPL-3.0-only + CLA; the CLA text and bot are still open below.)*
 - [ ] **C2** `packages/cloud` moved to a private repository; the SaaS deploy installs it; commercial docs moved with it.
 - [ ] **C3** Public repository with fresh history, gitleaks-clean, `LICENSE`, `CONTRIBUTING.md`, CLA bot,
   `SECURITY.md`, `TRADEMARK.md`, `CODE_OF_CONDUCT.md`; the Rakyt monogram replaced by a neutral mark in core.
@@ -124,3 +124,4 @@ Tests: `tests/Feature/Edition/InstallModeTest.php` (A1–A5, A11), `OpenCoreBoun
 - 2026-12-13 — A11 added and built: the sign-in page hides the "Daftar" link once a single install's sign-up is closed
   (found in the B4 Docker smoke test).
 - 2026-12-14 — **Parked** (development hold until the Pilot-go gate, Rengga). Slices A and B are merged and stay in core; slice C (C1–C4: private cloud repository, public repository, licence, `v0.1.0`), the CLA and the neutral logo wait. Core-only CI (`core` job) keeps running so the split does not rot.
+- 2026-12-14 — ADR-0043 accepted (Rengga): C1 ticked. Slice C stays parked by the development hold.

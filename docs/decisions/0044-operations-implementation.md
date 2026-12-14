@@ -1,7 +1,7 @@
 ---
 id: 0044
 title: Operations implementation — health endpoint, heartbeats, Sentry scrubbing, in-app backups
-status: proposed
+status: accepted
 date: 2026-12-13
 deciders: [Rengga]
 related: [F-009, F-018, ADR-0016, ADR-0018, ADR-0043]
