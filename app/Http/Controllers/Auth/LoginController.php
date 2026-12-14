@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Admin\AdminArea;
+use App\Edition\InstallMode;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Onboarding\OnboardingProgress;
@@ -30,7 +31,8 @@ class LoginController extends Controller
             'urls' => [
                 'store' => route('login'),
                 'forgot' => route('password.request'),
-                'register' => route('register'),
+                // F-018 A11: no "Daftar" once a single install's sign-up is closed (it would 404).
+                'register' => InstallMode::signupOpen() ? route('register') : null,
             ],
         ]);
     }

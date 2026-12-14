@@ -5,6 +5,7 @@ namespace Tests\Feature\Edition;
 use App\Edition\InstallMode;
 use App\Http\Controllers\HomeController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 use InvalidArgumentException;
 use Tests\Support\BuildsAdmins;
 use Tests\Support\BuildsOnboarding;
@@ -69,6 +70,28 @@ class InstallModeTest extends TestCase
             ->assertNotFound();
 
         $this->assertDatabaseMissing('users', ['email' => 'budi@example.com']);
+    }
+
+    public function test_ac_a11_sign_in_links_to_sign_up_only_while_it_is_open(): void
+    {
+        $this->single();
+
+        $this->get(route('login'))->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('urls.register', route('register')));
+
+        $this->createTenant();
+
+        $this->get(route('login'))->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('urls.register', null));
+        $this->assertStringContainsString('v-if="urls.register"', file_get_contents(resource_path('js/pages/Auth/Login.vue')));
+    }
+
+    public function test_ac_a11_multi_mode_sign_in_keeps_the_sign_up_link(): void
+    {
+        $this->createTenant();
+
+        $this->get(route('login'))->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('urls.register', route('register')));
     }
 
     public function test_ac_a2_the_platform_admin_does_not_count_as_the_seller(): void
