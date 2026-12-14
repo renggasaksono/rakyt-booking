@@ -6,7 +6,7 @@ priority: P0
 roadmap: mvp-weeks-2-3
 mockups: [4a, 4b, 4c, 4d, 4e, 4f]
 decisions: ["0003", "0004", "0005", "0007", "0008", "0010", "0012", "0013", "0018", "0019", "0023"]
-updated: 2026-10-23
+updated: 2026-12-14
 ---
 
 # F-001 · Seller onboarding & organization profile
@@ -258,7 +258,7 @@ None block building. The spec uses the recommended default for each; override an
 - [x] **Q13 — Ask "Nama Anda" at sign-up?** *Decided 2026-10-23 (Rengga): yes, editable in Pengaturan → Akun (A14).* *Recommend: yes* — the dashboard greets by name ("Selamat pagi, Agus.") and support needs a person's name; it is one short field. Alternative: drop it and greet with the business name. *Update 2026-10-23:* the name was asked but could never be seen outside the greeting or corrected; A14 adds it to Pengaturan → Akun. The greeting uses the full name (F-007 Q9).
 - [ ] **Q14 — Sign-up form: password confirmation field?** *Recommend: no*, use a show/hide toggle (A1) — faster on a phone, same error protection. Reset is always available.
 - [x] **Q15 — Email change: now, or after verifying the new address?** *Decided 2026-10-19 (Rengga): at once, as built (A11); F-009 B12 reworded.* A11 (built) changes the email at once and resets verification; F-009 B12 says the change takes effect only after the new address is verified. *Recommend:* keep A11 for P0 (the current password is required, the old address is told, other devices are signed out) and reword F-009 B12; switch to verify-first if pilots show takeover attempts. Raised by the builder 2026-10-18.
-- [ ] **Q16 — ADR-0018's 24-hour block and change notice for payment instructions.** Not built in F-001: after a reset or email change, step 4 / later edits are not blocked, and the sign-in email is not notified of an account change (every change *is* audited as `payment_instructions.changed`). *Recommend:* build both with F-006's Pengaturan → Pembayaran. Pengaturan → Rekening (F5, 2026-10-19) is a second write path through the same `PaymentMethodService::sync`, so the block and notice must cover it too. Recorded as a pre-pilot gate in the roadmap (blocks "Pilot go"). Raised by the builder 2026-10-18.
+- [x] **Q16 — ADR-0018's 24-hour block and change notice for payment instructions.** *Done in F-006 (AC-24…AC-26, `PaymentInstructionBlockTest`, 2026-10-20): Pengaturan → Pembayaran (which replaced Rekening) is blocked for 24 hours after a reset, an email change or staff recovery, and the sign-in email is told of every change; the Pilot-go gate item is met.* Not built in F-001: after a reset or email change, step 4 / later edits are not blocked, and the sign-in email is not notified of an account change (every change *is* audited as `payment_instructions.changed`). *Recommend:* build both with F-006's Pengaturan → Pembayaran. Pengaturan → Rekening (F5, 2026-10-19) is a second write path through the same `PaymentMethodService::sync`, so the block and notice must cover it too. Recorded as a pre-pilot gate in the roadmap (blocks "Pilot go"). Raised by the builder 2026-10-18.
 - [ ] **Q17 — Auth events before step 1.** A seller with no organization yet (e.g. resetting the password before step 1) is not audited, because `audit_events` needs an organization. *Recommend:* accept for P0; nothing seller-owned exists to protect yet. Raised by the builder 2026-10-18.
 
 ## Changelog
@@ -303,3 +303,4 @@ None block building. The spec uses the recommended default for each; override an
   shallowly), so the verification banner (A10) broke on Akun for an unverified seller. Renamed to `user`; a test checks
   the banner props on Akun in the seller layout and in the onboarding frame
 - 2026-10-23 — UI copy says "kuota" instead of "kursi" (ADR-0037): quoted strings updated to the new `lang/id` copy and the tests that assert them. Behaviour unchanged; status unchanged
+- 2026-12-14 — Q16 ticked: the 24-hour block and change notice were built in F-006 (AC-24…AC-26); status unchanged
